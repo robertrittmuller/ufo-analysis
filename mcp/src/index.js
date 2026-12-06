@@ -11,7 +11,13 @@ import { QueryError } from "./fts.js";
 import { chargeRequest, chargeRows, clientAllowed } from "./limits.js";
 import { Db, TOOLS, ToolInputError, hasTool, runTool } from "./tools.js";
 
-const SERVER = { name: "declassified-ufo-files", title: "Declassified UFO Files", version: "1.0.0" };
+const MCP_PATH = "/mcp";
+const SERVER_NAME = "declassified-ufo-files";
+const SERVER = {
+  name: `com.rittmuller.ufo-analysis/${SERVER_NAME}`,
+  title: "Declassified UFO Files",
+  version: "1.0.0",
+};
 const MODERN = ["2026-07-28"];
 const LEGACY = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const META_VERSION = "io.modelcontextprotocol/protocolVersion";
@@ -35,6 +41,48 @@ const CORS = {
   "Access-Control-Allow-Headers": "Content-Type, Accept, Authorization, MCP-Protocol-Version, Mcp-Method, Mcp-Name, Mcp-Session-Id, Last-Event-ID",
   "Access-Control-Max-Age": "86400",
 };
+
+const CARD_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, If-None-Match",
+  "Access-Control-Expose-Headers": "ETag",
+};
+
+async function serverCard(request, site) {
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CARD_HEADERS });
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response(null, { status: 405, headers: { ...CARD_HEADERS, Allow: "GET, HEAD, OPTIONS" } });
+  }
+
+  const endpoint = new URL(MCP_PATH, site);
+  const body = JSON.stringify({
+    $schema: "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+    ...SERVER,
+    description: "Read-only search of declassified UAP reports, documented incidents, and source text.",
+    websiteUrl: `${endpoint.origin}/`,
+    remotes: [{
+      type: "streamable-http",
+      url: endpoint.href,
+      supportedProtocolVersions: [...MODERN, ...LEGACY],
+    }],
+  });
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body));
+  const hash = btoa(String.fromCharCode(...new Uint8Array(digest)));
+  const etag = `"${hash}"`;
+  const headers = {
+    ...CARD_HEADERS,
+    "Content-Type": "application/mcp-server-card+json",
+    "Cache-Control": "public, max-age=3600",
+    ETag: etag,
+  };
+  const validators = request.headers.get("If-None-Match")?.split(",") ?? [];
+  if (validators.some((value) => {
+    const tag = value.trim();
+    return tag === "*" || tag.replace(/^W\//, "") === etag;
+  })) return new Response(null, { status: 304, headers });
+  return new Response(request.method === "HEAD" ? null : body, { headers });
+}
 
 function json(body, status = 200, headers = {}) {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...CORS, ...headers } });
@@ -174,7 +222,7 @@ async function handlePost(request, env, ctx) {
     const requested = params.protocolVersion;
     return done({
       protocolVersion: LEGACY.includes(requested) ? requested : LEGACY[0],
-      capabilities: { tools: {} }, serverInfo: SERVER, instructions: INSTRUCTIONS,
+      capabilities: { tools: {} }, serverInfo: { ...SERVER, name: SERVER_NAME }, instructions: INSTRUCTIONS,
     });
   }
   if (method === "ping") return done({});
@@ -184,8 +232,9 @@ async function handlePost(request, env, ctx) {
 export default {
   async fetch(request, env, ctx) {
     const path = new URL(request.url).pathname;
-    if (path !== "/mcp" && path !== "/mcp/") return new Response("Not found\n", { status: 404 });
     try {
+      if (path === `${MCP_PATH}/server-card`) return await serverCard(request, env.SITE_URL || request.url);
+      if (path !== MCP_PATH && path !== `${MCP_PATH}/`) return new Response("Not found\n", { status: 404 });
       if (request.method === "POST") return await handlePost(request, env, ctx);
       if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
       // GET would open a server-to-client stream and DELETE would end a session; this server has neither.

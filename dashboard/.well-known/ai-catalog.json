@@ -1,0 +1,14 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Declassified UFO Files",
+    "identifier": "ufo-analysis.rittmuller.com"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:ufo-analysis.rittmuller.com:mcp:declassified-ufo-files",
+      "type": "application/mcp-server-card+json",
+      "url": "https://ufo-analysis.rittmuller.com/mcp/server-card"
+    }
+  ]
+}
