@@ -71,7 +71,10 @@ def _shell(title: str, description: str, url: str, image: str, body: str, json_l
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span><span>Declassified <em>UFO Files</em></span></a>
+  <a class="brand" href="/">
+    <img class="brand-mark" src="/assets/series-profile.png" width="36" height="36" alt="">
+    <span>Declassified <em>UFO Files</em></span>
+  </a>
   <nav class="nav" aria-label="Sections">
     <a href="/">Overview</a><a href="/{PAGES_DIR}/">All files</a><a href="/#/incidents">Incidents</a><a href="/#/connections">Connections</a><a href="/#/search">Full-text search</a><a href="/#/about">Methods</a>
   </nav>

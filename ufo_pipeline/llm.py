@@ -42,7 +42,9 @@ class TruncatedError(LLMError):
 
 
 class AllEndpointsFailed(LLMError):
-    pass
+    def __init__(self, message: str, *, had_truncation: bool = False) -> None:
+        super().__init__(message)
+        self.had_truncation = had_truncation
 
 
 def _headers(endpoint: Endpoint, content_type: Optional[str] = "application/json") -> Dict[str, str]:
@@ -264,6 +266,7 @@ class Chain:
         """
         errors: List[str] = []
         truncated_everywhere = True
+        had_truncation = False
         for endpoint in self._available():
             budget = max_tokens
             for attempt in range(3):
@@ -280,6 +283,7 @@ class Chain:
                     self._record(endpoint, True)
                     return data, endpoint.label
                 except TruncatedError as exc:
+                    had_truncation = True
                     USAGE.add(endpoint.label, {}, ok=False)
                     errors.append(str(exc))
                     if salvage is not None:
@@ -308,7 +312,7 @@ class Chain:
             raise AllEndpointsFailed("no review endpoint configured")
         if truncated_everywhere and errors:
             raise TruncatedError("; ".join(errors[-2:]))
-        raise AllEndpointsFailed("; ".join(errors[-3:]))
+        raise AllEndpointsFailed("; ".join(errors[-3:]), had_truncation=had_truncation)
 
 
 def embed(endpoint: Endpoint, texts: List[str], timeout: int = 120) -> List[List[float]]:

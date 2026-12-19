@@ -378,11 +378,17 @@ def _extract_units(units: List[Dict[str, Any]], entry: Dict[str, Any], chain: ll
         data["_provider"] = provider
         data["_units"] = [u["n"] for u in units]
         return data
-    except llm.TruncatedError:
+    except (llm.TruncatedError, llm.AllEndpointsFailed) as exc:
+        # A backup can fail for a different reason after the primary truncates.
+        # Splitting can still recover the primary's oversized response.
+        if isinstance(exc, llm.AllEndpointsFailed) and not exc.had_truncation:
+            raise
         if len(units) == 1:
             unit = units[0]
             lines = unit["text"].split("\n")
-            if len(lines) < 2 or len(unit["text"]) < 2000:
+            # Dense tables can produce large structured answers even when the
+            # source text is short. Split by rows until there is little left to split.
+            if len(lines) < 4 or len(unit["text"]) < 400:
                 raise
             middle = len(lines) // 2
             halves = [dict(unit, text="\n".join(lines[:middle])), dict(unit, text="\n".join(lines[middle:]))]

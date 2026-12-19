@@ -237,7 +237,7 @@ function viewOverview(main) {
   const quotePct = q.quotes_total ? Math.round(((q.quotes_verified + q.quotes_approximate) / q.quotes_total) * 100) : null;
   const ocrTotal = Object.values(q.ocr_methods || {}).reduce((a, b) => a + b, 0);
   const modelTypes = (list) => [...new Set((Array.isArray(list) ? list : [list]).filter(Boolean).map((m) => String(m).replace(/^(remote|local) /, "")))].map((m) => m.charAt(0).toUpperCase() + m.slice(1)).join(", ") || "—";
-  const methodName = { llm_ocr: "Vision-model OCR", native: "Born-digital text", tesseract: "Tesseract fallback", text_layer: "Embedded text layer fallback", failed: "Unreadable", publisher: "Publisher description", frames: "Frame analysis", captions: "Official captions", asr: "Machine transcript" };
+  const methodName = { llm_ocr: "Vision-model OCR", native: "Born-digital text", manual: "Manual transcription", tesseract: "Tesseract fallback", text_layer: "Embedded text layer fallback", failed: "Unreadable", publisher: "Publisher description", frames: "Frame analysis", captions: "Official captions", asr: "Machine transcript" };
 
   main.innerHTML = `
   <section class="hero">

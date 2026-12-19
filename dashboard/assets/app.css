@@ -27,7 +27,7 @@ p { margin: 0 0 0.8em; }
   background: rgba(8, 10, 14, 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); font-family: var(--serif); font-size: 18px; }
 .brand:hover { text-decoration: none; } .brand em { color: var(--gold); font-style: normal; }
-.brand-mark { width: 22px; height: 10px; border-radius: 50%; background: radial-gradient(ellipse at 50% 30%, var(--gold), #7a5a1e); box-shadow: 0 0 12px rgba(214,168,79,.5); }
+.brand-mark { flex: none; border-radius: 50%; }
 .nav { display: flex; flex-wrap: wrap; gap: 2px; }
 .nav a { color: var(--muted); padding: 6px 10px; border-radius: 6px; font-size: 14px; }
 .nav a:hover { color: var(--ink); text-decoration: none; background: var(--surface-2); }

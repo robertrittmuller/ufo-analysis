@@ -10,7 +10,7 @@
   };
   const RELIABILITY = { A: "Completely reliable", B: "Usually reliable", C: "Fairly reliable", D: "Not usually reliable", E: "Unreliable", F: "Reliability cannot be judged" };
   const CREDIBILITY = { 1: "Confirmed by other sources", 2: "Probably true", 3: "Possibly true", 4: "Doubtful", 5: "Improbable", 6: "Truth cannot be judged" };
-  const METHOD = { llm_ocr: "Vision-model OCR", native: "Born-digital text", tesseract: "Tesseract (fallback)", text_layer: "Embedded text layer (fallback)", failed: "Unreadable", publisher: "Publisher description", frames: "Machine frame description", captions: "Official captions", asr: "Machine transcript" };
+  const METHOD = { llm_ocr: "Vision-model OCR", native: "Born-digital text", manual: "Manual transcription", tesseract: "Tesseract (fallback)", text_layer: "Embedded text layer (fallback)", failed: "Unreadable", publisher: "Publisher description", frames: "Machine frame description", captions: "Official captions", asr: "Machine transcript" };
   const CHECK = { verified: "matches page text", approximate: "close match to page text", unverified: "not found in page text" };
 
   const list = (items) => (items && items.length ? `<ul class="tight">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<span class="muted">—</span>`);
