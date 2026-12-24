@@ -69,22 +69,28 @@ function setMenu(open) {
   $(".topbar").classList.toggle("menu-open", open);
 }
 function setupHeader() {
-  const menu = $(".menu-toggle");
+  const topbar = $(".topbar"), menu = $(".menu-toggle");
   $(".skip").addEventListener("click", (event) => {
     event.preventDefault();
     $("#main").focus();
   });
   for (const home of $$(".topbar [href='#/']")) home.addEventListener("click", () => window.scrollTo(0, 0));
-  menu.addEventListener("click", () => {
+  menu.addEventListener("click", (event) => {
     const open = menu.getAttribute("aria-expanded") !== "true";
     setMenu(open);
-    if (open) $(".nav a").focus();
+    if (open && event.detail === 0) $(".nav a").focus();
   });
-  document.addEventListener("click", (event) => {
-    if (!menu.contains(event.target)) setMenu(false);
+  topbar.addEventListener("click", (event) => {
+    if (event.target.closest("a")) setMenu(false);
   });
-  $(".topbar").addEventListener("focusout", (event) => {
-    if (!event.currentTarget.contains(event.relatedTarget)) setMenu(false);
+  // A tap on blank space may not emit a click on iOS.
+  document.addEventListener("pointerdown", (event) => {
+    if (topbar.classList.contains("menu-open") && !topbar.contains(event.target)) setMenu(false);
+  });
+  topbar.addEventListener("focusout", (event) => {
+    // WebKit can blur the old link before a tap clicks the next one. When
+    // there's no new focus target, let the click handler dismiss the menu.
+    if (event.relatedTarget && !topbar.contains(event.relatedTarget)) setMenu(false);
   });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
@@ -105,7 +111,7 @@ function setupHeader() {
     const hero = $(".hero");
     const nav = $(".overview-nav");
     if (hero && nav) {
-      const header = $(".topbar").offsetHeight;
+      const header = topbar.offsetHeight;
       const radar = $(".instrument.radar");
       const dial = radar.getBoundingClientRect();
       const visible = hero.getBoundingClientRect().bottom > header;
