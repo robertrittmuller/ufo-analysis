@@ -464,7 +464,7 @@ a > .icon { vertical-align: middle; }
 }
 @media (max-width: 700px) {
   .hero { align-items: start; justify-content: center; text-align: center; min-height: 0; padding-block: 28px calc(59vw + 22px); }
-  .hero-scene { --crop-x: 50%; --crop-y: 100%; }
+  .hero-scene { --crop-x: 72%; --crop-y: 100%; }
   .hero-scene::after { background: linear-gradient(#10223b96, #10244352 40%, #11284314 65%, #10254240); }
   .scene-toggle { left: 12px; right: auto; }
   .atmosphere { --lamp-size: 7.8%; }

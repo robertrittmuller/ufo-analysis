@@ -426,7 +426,7 @@
       {
         "name": "beacon",
         "value": "3.8s ease-in-out",
-        "purpose": "Pulse the beacon on the dome"
+        "purpose": "Pulse the dome beacon or the salvage robot’s eye"
       },
       {
         "name": "lamp",
@@ -563,7 +563,7 @@
   ],
   "narrative": {
     "northStar": "A field station at dusk",
-    "overview": "Three investigators cross a mountain valley toward a grounded saucer in the last light of sunset. The brushed steel and amber lights on the hull reappear in the navigation, controls and archive totals.\n\nThe archive uses the same geometric lettering at a smaller scale. Short labels, aligned figures and fine rules help readers compare accounts and follow a claim to its source.",
+    "overview": "Three investigators cross a mountain valley toward a grounded saucer at dusk. Refreshing the page alternates this scene with a crash investigation. A salvage robot lifts a torn hull panel while a tracked rover examines debris. The brushed steel and amber lights on both craft reappear in the navigation, controls and archive totals.\n\nThe archive uses the same geometric lettering at a smaller scale. Short labels, aligned figures and fine rules help readers compare accounts and follow a claim to its source.",
     "keyCharacteristics": [
       "Ivory lettering on blue steel panels",
       "Amber controls and cool blue links",

@@ -367,11 +367,26 @@ const icons = {
 };
 const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${icons[name]}</svg>`;
 
-// Positions in original artwork pixels. The first lamp is the dome beacon.
+// Choose once per page load so navigating back to Overview keeps the same scene.
+function selectLandscape() {
+  try {
+    const reload = performance.getEntriesByType("navigation")[0]?.type === "reload";
+    const scene = reload && sessionStorage.getItem("ufo.scene") === "valley" ? "crash" : "valley";
+    sessionStorage.setItem("ufo.scene", scene);
+    return scene;
+  } catch {
+    return "valley"; // Storage may be disabled.
+  }
+}
+
+// Original artwork pixels. The first lamp is the dome beacon or the salvage robot's eye.
 const sceneLamps = {
   "valley.webp": [[1673, 127], [1269, 275], [1414, 260], [1600, 251], [1773, 253], [1937, 262]],
   "valley-tablet.webp": [[1254, 229], [963, 339], [1069, 328], [1205, 322], [1328, 323], [1445, 330]],
   "valley-portrait.webp": [[659, 805], [308, 935], [434, 922], [599, 915], [750, 916], [890, 926]],
+  "crash.webp": [[1948, 202], [1269, 324], [1517, 201], [1662, 135], [1796, 96], [1899, 88]],
+  "crash-tablet.webp": [[1689, 369], [1106, 474], [1316, 370], [1439, 316], [1555, 281], [1644, 275]],
+  "crash-portrait.webp": [[919, 884], [327, 982], [536, 881], [656, 827], [769, 793], [855, 785]],
 };
 
 function setupLandscape(main) {
@@ -437,6 +452,7 @@ function setupOverviewNav(main) {
 }
 
 function viewOverview(main) {
+  const scene = App.scene ??= selectLandscape();
   const ix = App.index, s = ix.stats, q = ix.quality, sum = ix.summary || {};
   const reports = ix.reports, accounts = ix.incidents;
   // The same event is often reported in several files. Every account is listed on the Incidents page; the figures here count each event once.
@@ -471,9 +487,9 @@ function viewOverview(main) {
   <section class="hero" aria-labelledby="archive-title">
     <div class="hero-scene" aria-hidden="true">
       <picture>
-        <source media="(max-width: 700px)" srcset="assets/valley-portrait.webp">
-        <source media="(max-width: 1100px)" srcset="assets/valley-tablet.webp">
-        <img src="assets/valley.webp" alt="" fetchpriority="high">
+        <source media="(max-width: 700px)" srcset="assets/${scene}-portrait.webp">
+        <source media="(max-width: 1100px)" srcset="assets/${scene}-tablet.webp">
+        <img src="assets/${scene}.webp" alt="" fetchpriority="high">
       </picture>
       <div class="atmosphere" hidden></div>
     </div>

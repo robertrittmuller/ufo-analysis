@@ -138,7 +138,7 @@ components:
 
 **Creative North Star** “A field station at dusk”
 
-Three investigators cross a mountain valley toward a grounded saucer in the last light of sunset. The brushed steel and amber lights on the hull reappear in the navigation, controls and archive totals.
+Three investigators cross a mountain valley toward a grounded saucer at dusk. Refreshing the page alternates this scene with a crash investigation. A salvage robot lifts a torn hull panel while a tracked rover examines debris. The brushed steel and amber lights on both craft reappear in the navigation, controls and archive totals.
 
 The archive uses the same geometric lettering at a smaller scale. Short labels, aligned figures and fine rules help readers compare accounts and follow a claim to its source.
 
@@ -184,7 +184,7 @@ Stack the narrative and network layouts at 1000px, the map and timeline at 980px
 
 **The overlay rule.** Use brushed metal on navigation and totals. Keep reading surfaces smooth. Use shadows under the illustrated instruments, open menu and tooltips.
 
-The landscape shifts down by 32% of scroll distance while visible. Keep the beacon and rim lights anchored to the craft in all three compositions. Let mist move faster than the clouds, and keep the radar bezel still while the beam sweeps.
+The landscape shifts down by 32% of scroll distance while visible. Anchor the pulsing light to the saucer’s dome in the landing scene and to the salvage robot’s eye at the crash site. Keep the rim lights aligned with the hull at every screen size. Let mist move faster than the clouds, and keep the radar bezel still while the beam sweeps.
 
 The scene control pauses the lights, weather and both radar sweeps. Keep that choice when the reader leaves the overview and returns. Pause offscreen loops. Reduced motion shows the original still artwork and disables parallax, hover transforms, transitions and automatic network rotation.
 
