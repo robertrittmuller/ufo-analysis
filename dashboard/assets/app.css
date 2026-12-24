@@ -166,10 +166,17 @@ a > .icon { vertical-align: middle; }
   padding: 40px var(--edge);
   background: var(--night);
 }
-.hero picture, .hero img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hero picture { z-index: -1; transform: translateY(var(--drift, 0px)); }
-.hero img { object-fit: cover; object-position: 84% bottom; }
-.hero picture::after {
+.hero-scene, .hero picture, .hero img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-scene {
+  --crop-x: 84%;
+  --crop-y: 100%;
+  container-type: size;
+  z-index: -1;
+  pointer-events: none;
+  transform: translateY(var(--drift, 0px));
+}
+.hero img { object-fit: cover; object-position: var(--crop-x) var(--crop-y); }
+.hero-scene::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -258,8 +265,145 @@ a > .icon { vertical-align: middle; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .metric:hover .instrument { transform: translateY(-3px); }
 }
+
+/* Ambient motion. Keep the unmodified illustration and dial as the static view. */
+.scene-toggle, .atmosphere { display: none; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  main:not(.scene-paused) .playing { --motion: running; }
+  .scene-toggle {
+    display: inline-flex;
+    position: absolute;
+    right: clamp(12px, 1.5vw, 32px);
+    bottom: clamp(12px, 1.5vw, 28px);
+    width: 36px;
+    height: 36px;
+    background: #0c1219bf;
+    border-color: #d4dbe16b;
+    border-radius: 50%;
+  }
+  .scene-toggle:hover { background: var(--night); border-color: var(--accent); }
+  .scene-toggle .icon { width: 16px; height: 16px; }
+  .scene-toggle::before { content: ""; position: absolute; inset: -5px; }
+
+  /* Mirror object-fit: cover, including the part of the painting outside the crop. */
+  @supports (height: 1cqh) {
+    .atmosphere {
+      display: block;
+      position: absolute;
+      width: max(100%, 100cqh * var(--ratio));
+      aspect-ratio: var(--ratio);
+      left: var(--crop-x);
+      top: var(--crop-y);
+      translate: calc(0% - var(--crop-x)) calc(0% - var(--crop-y));
+      --lamp-size: 3.8%;
+    }
+  }
+  .beacon, .rim-light {
+    position: absolute;
+    translate: -50% -50%;
+    width: var(--lamp-size);
+    aspect-ratio: 1;
+    opacity: 0;
+    background: radial-gradient(ellipse 50% 32%, #fffedf 4%, #ffe39bde 18%, #ff982d80 39%, #ff5e0800 100%);
+    animation: lamp 5.8s ease-in-out infinite var(--motion, paused);
+  }
+  .beacon {
+    background: radial-gradient(circle closest-side, #fff9d6 6%, #ff9c48 12%, #ff521fc7 20%, #ff40004a 44%, #ff390000 100%);
+    animation-name: beacon;
+    animation-duration: 3.8s;
+  }
+
+  /* Two strips on one transparent sheet. Fade each pass before it resets. */
+  .clouds, .mist { position: absolute; overflow: hidden; }
+  .clouds {
+    inset: -6% 0 auto 20%;
+    height: 39%;
+    mask-image: radial-gradient(ellipse 31% 54% at 32% 50%, black 12%, transparent),
+                radial-gradient(ellipse 34% 48% at 75% 9%, black 8%, transparent);
+  }
+  .mist {
+    inset: 53% -5% auto 22%;
+    height: 19%;
+    mask-image: radial-gradient(ellipse 34% 42% at 32% 49%, black 12%, transparent),
+                radial-gradient(ellipse 22% 38% at 89% 46%, #0009, transparent);
+  }
+  .clouds::before, .clouds::after, .mist::before, .mist::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("vapour.webp") top / 100% 174% no-repeat;
+    animation: wind 52s linear -13s infinite var(--motion, paused);
+    --density: .14;
+  }
+  .clouds::after {
+    inset: 26% 13% 1% 0;
+    animation-duration: 38s;
+    animation-delay: -30s;
+    --density: .095;
+  }
+  .mist::before, .mist::after {
+    background-size: 100% 255%;
+    background-position: bottom;
+    animation-duration: 32s;
+    animation-delay: -8s;
+    --density: .23;
+  }
+  .mist::after {
+    inset: 28% 0 6% 12%;
+    animation-duration: 24s;
+    animation-delay: -19s;
+    --density: .17;
+  }
+
+  /* Replace only the painted screen, keeping the metal bezel stationary. */
+  .instrument.radar { position: relative; }
+  .instrument.radar::before, .instrument.radar::after {
+    content: "";
+    position: absolute;
+    width: 68%;
+    aspect-ratio: 1;
+    left: 16.25%;
+    top: 18.7%;
+    border-radius: 50%;
+  }
+  .instrument.radar::before {
+    background:
+      radial-gradient(circle at 30% 29%, #fffad7 2%, #ffac39 4%, #ff8b081f 11%, transparent 16%),
+      radial-gradient(circle at 72% 71%, #fffad7 2%, #ffac39 4%, #ff8b081f 11%, transparent 16%),
+      linear-gradient(#ae5a19,#ae5a19) center / 1px 94% no-repeat,
+      linear-gradient(#ae5a19,#ae5a19) center / 94% 1px no-repeat,
+      radial-gradient(circle closest-side, #ffc05d 3%, transparent 7%, transparent 30%, #ae5a19 33%, transparent 37%,
+        transparent 60%, #ae5a19 63%, transparent 67%, transparent 91%, #be6f2a 93%, #15120f 98%),
+      radial-gradient(ellipse at 32% 12%, #766354, #482916 24%, #24180f 67%);
+  }
+  .instrument.radar::after {
+    background: conic-gradient(from 45deg, transparent 0 291deg, #ff801655 324deg, #ffab1dce 352deg, #ffdd76 357deg, #fff7bf 360deg);
+  }
+  .instrument.radar::after, .icon .sweep {
+    transform-origin: center;
+    animation: sweep 4.8s linear infinite var(--motion, paused);
+  }
+}
+@keyframes beacon {
+  0%, 23%, 100% { opacity: 0; }
+  7% { opacity: .96; }
+}
+@keyframes lamp {
+  0%, 27%, 100% { opacity: 0; }
+  9% { opacity: .93; }
+}
+@keyframes wind {
+  from { transform: translateX(-18%); opacity: 0; }
+  24%, 68% { opacity: var(--density); }
+  to { transform: translateX(18%); opacity: 0; }
+}
+@keyframes sweep { to { transform: rotate(1turn); } }
+
 @media (max-width: 1100px) {
-  .hero img { object-position: 78% 91%; }
+  .hero-scene { --crop-x: 78%; --crop-y: 91%; }
+  .atmosphere { --lamp-size: 4.5%; }
+  .clouds { height: 46%; }
+  .mist { top: 56%; }
   .hero h1 { font-size: 6.25vw; }
   .lead { max-width: 37vw; }
   .cta .btn { padding: 12px 14px; font-size: 14px; gap: 8px; }
@@ -268,7 +412,7 @@ a > .icon { vertical-align: middle; }
 }
 @media (min-width: 701px) and (max-width: 930px) {
   .hero { min-height: 360px; }
-  .hero img { object-position: 82% bottom; }
+  .hero-scene { --crop-x: 82%; --crop-y: 100%; }
   .hero h1 { font-size: 3.25rem; }
   .lead { max-width: 39vw; font-size: 15px; }
   .cta { gap: 8px; }
@@ -279,8 +423,12 @@ a > .icon { vertical-align: middle; }
 }
 @media (max-width: 700px) {
   .hero { align-items: start; justify-content: center; text-align: center; min-height: 0; padding-block: 28px calc(59vw + 22px); }
-  .hero img { object-position: center bottom; }
-  .hero picture::after { background: linear-gradient(#04091038, transparent 54%); }
+  .hero-scene { --crop-x: 50%; --crop-y: 100%; }
+  .hero-scene::after { background: linear-gradient(#04091038, transparent 54%); }
+  .scene-toggle { left: 12px; right: auto; }
+  .atmosphere { --lamp-size: 7.8%; }
+  .clouds { inset: 33% -12% auto; height: 27%; }
+  .mist { inset: 73% -5% auto -12%; height: 11%; }
   .hero-copy { margin: 0; }
   .hero h1 { font-size: clamp(2.8rem, 12vw, 4rem); }
   .lead { font-size: 15px; margin: 14px auto 0; max-width: 39ch; text-wrap: balance; }
@@ -680,11 +828,11 @@ th button:focus-visible { outline: 2px solid var(--accent); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
-  .hero picture, .brand:hover img, .cta .primary:hover .icon, .dossier:hover .dgo { transform: none; }
+  .hero-scene, .brand:hover img, .cta .primary:hover .icon, .dossier:hover .dgo { transform: none; }
 }
 
 @media print {
-  .overview-nav, .cta, .hero picture, .instrument, .mapctl, .chart-heading .icon-button { display: none; }
+  .overview-nav, .cta, .hero-scene, .instrument, .mapctl, .chart-heading .icon-button { display: none; }
   .hero { min-height: 0; padding: 0; background: none; }
   :root {
     color-scheme: light;

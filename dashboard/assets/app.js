@@ -97,21 +97,31 @@ function setupHeader() {
     if (parseHash().parts[0] === "search") $("#f input")?.focus();
     else location.hash = "#/search";
   });
-  // The illustration lags behind the page. Never translate interactive content.
+  // The illustration lags behind the page. Only run ambient motion while visible.
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   let frame;
   function paint() {
     frame = null;
     const hero = $(".hero");
     const nav = $(".overview-nav");
-    if (nav) nav.classList.toggle("visible", $(".metrics").getBoundingClientRect().bottom <= $(".topbar").offsetHeight + nav.offsetHeight);
-    if (hero && scrollY <= hero.offsetHeight) {
-      hero.style.setProperty("--drift", reduce.matches ? "0px" : Math.max(0, scrollY * 0.32) + "px");
+    if (hero && nav) {
+      const header = $(".topbar").offsetHeight;
+      const radar = $(".instrument.radar");
+      const dial = radar.getBoundingClientRect();
+      const visible = hero.getBoundingClientRect().bottom > header;
+      const play = !document.hidden && !reduce.matches;
+      nav.classList.toggle("visible", $(".metrics").getBoundingClientRect().bottom <= header + nav.offsetHeight);
+      radar.classList.toggle("playing", play && dial.top < innerHeight && dial.bottom > header);
+      hero.classList.toggle("playing", play && visible);
+      if (visible) hero.style.setProperty("--drift", reduce.matches ? "0px" : Math.max(0, scrollY * 0.32) + "px");
     }
     const distance = document.documentElement.scrollHeight - innerHeight;
     $(".scroll-progress").style.transform = `scaleX(${distance > 0 ? Math.max(0, Math.min(scrollY / distance, 1)) : 0})`;
   }
   const update = () => { frame ??= requestAnimationFrame(paint); };
+  document.addEventListener("visibilitychange", paint);
+  window.addEventListener("hashchange", update);
+  window.addEventListener("resize", update);
   window.addEventListener("scroll", update, { passive: true });
   reduce.addEventListener("change", update);
   new ResizeObserver(update).observe(document.body);
@@ -340,7 +350,7 @@ const icons = {
   play: '<path d="M6 4v16l13-8z" fill="currentColor"/>',
   arrow: '<path d="M2 12h2m3 0h14m-7-7 7 7-7 7"/>',
   external: '<path d="M12 5H5v14h14v-7M11 13 21 3m-8 0h8v8"/>',
-  radar: '<circle cx="12" cy="12" r="10"/><path stroke-width="1.2" d="M18 12a6 6 0 1 1-6-6M12 2v2m10 8h-2M12 22v-2M2 12h2"/><path class="signal" d="m12 12 7-7M8 14h2"/>',
+  radar: '<circle cx="12" cy="12" r="10"/><path stroke-width="1.2" d="M18 12a6 6 0 1 1-6-6M12 2v2m10 8h-2M12 22v-2M2 12h2"/><path class="signal" d="M8 14h2"/><path class="signal sweep" d="m12 12 7-7"/>',
   globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path class="signal" d="M2 16 22 8"/><circle cx="18" cy="9.6" r="1" class="signal"/>',
   chart: '<path d="M2 18h4V9h4v6h4V4h4v14h4"/><path class="signal" d="M2 21h20M2 5h4"/>',
   expand: '<path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path class="signal" d="M10 12h4"/>',
@@ -350,6 +360,44 @@ const icons = {
   reset: '<path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/><path class="signal" d="M11 13h3"/>',
 };
 const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${icons[name]}</svg>`;
+
+// Positions in original artwork pixels. The first lamp is the dome beacon.
+const sceneLamps = {
+  "valley.webp": [[1673, 127], [1269, 275], [1414, 260], [1600, 251], [1773, 253], [1937, 262]],
+  "valley-tablet.webp": [[1254, 229], [963, 339], [1069, 328], [1205, 322], [1328, 323], [1445, 330]],
+  "valley-portrait.webp": [[659, 805], [308, 935], [434, 922], [599, 915], [750, 916], [890, 926]],
+};
+
+function setupLandscape(main) {
+  const photo = $(".hero img", main), layer = $(".atmosphere", main);
+  function align() {
+    const lamps = sceneLamps[photo.currentSrc.split("/").pop()];
+    const { naturalWidth: w, naturalHeight: h } = photo;
+    layer.hidden = !lamps || !w;
+    if (layer.hidden) return;
+    layer.style.setProperty("--ratio", `${w} / ${h}`);
+    layer.innerHTML = '<div class="clouds"></div><div class="mist"></div>' +
+      lamps.map(([x, y], i) => `<i class="${i ? "rim-light" : "beacon"}"
+        style="left:${100 * x / w}%;top:${100 * y / h}%;animation-delay:${i * 420 - 2700}ms"></i>`).join("");
+  }
+  // A responsive picture can change its selected file without a route change.
+  photo.addEventListener("load", align);
+  if (photo.complete) align();
+
+  // The main element survives route changes, so a paused scene stays paused.
+  const control = $(".scene-toggle", main);
+  function showToggle() {
+    const paused = main.classList.contains("scene-paused");
+    control.title = paused ? "Play scene and radar animation" : "Pause scene and radar animation";
+    control.setAttribute("aria-label", control.title);
+    control.innerHTML = icon(paused ? "play" : "pause");
+  }
+  control.addEventListener("click", () => {
+    main.classList.toggle("scene-paused");
+    showToggle();
+  });
+  showToggle();
+}
 
 // Once the totals pass the masthead, keep long overview sections within reach.
 function setupOverviewNav(main) {
@@ -415,11 +463,14 @@ function viewOverview(main) {
   ];
   main.innerHTML = `
   <section class="hero" aria-labelledby="archive-title">
-    <picture>
-      <source media="(max-width: 700px)" srcset="assets/valley-portrait.webp">
-      <source media="(max-width: 1100px)" srcset="assets/valley-tablet.webp">
-      <img src="assets/valley.webp" alt="" fetchpriority="high">
-    </picture>
+    <div class="hero-scene" aria-hidden="true">
+      <picture>
+        <source media="(max-width: 700px)" srcset="assets/valley-portrait.webp">
+        <source media="(max-width: 1100px)" srcset="assets/valley-tablet.webp">
+        <img src="assets/valley.webp" alt="" fetchpriority="high">
+      </picture>
+      <div class="atmosphere" hidden></div>
+    </div>
     <div class="hero-copy">
       <h1 id="archive-title">Declassified<br>UFO Files</h1>
       <p class="lead">An independent analysis of U.S. government records on unidentified aerial phenomena.</p>
@@ -428,6 +479,7 @@ function viewOverview(main) {
         <a class="btn" href="#/incidents">${icon("radar")} Explore incidents</a>
       </div>
     </div>
+    <button type="button" class="icon-button scene-toggle"></button>
   </section>
   <div class="metrics" aria-label="Archive totals">
     ${metrics.map(([symbol, value, text, href]) => `<a class="metric" href="${href}"><i class="instrument ${symbol}" aria-hidden="true"></i><span><b>${fmt(value)}</b>${text}</span></a>`).join("")}
@@ -523,6 +575,7 @@ function viewOverview(main) {
     ${q.issues.length ? `<details class="more"><summary>${q.issues.length} report${q.issues.length === 1 ? "" : "s"} with known gaps</summary><ul class="tight">${q.issues.map((i) => `<li><a href="#/report/${encodeURIComponent(i.id)}">${esc(i.title)}</a> — <span class="muted">${esc(i.problems.join("; "))}</span></li>`).join("")}</ul></details>` : ""}
   </section>`;
   setupOverviewNav(main);
+  setupLandscape(main);
   const map = $("#map", main), dialog = $("#map-dialog", main);
   const mapPanel = $(".map-panel", main);
   $("#expand-map", main).addEventListener("click", () => {

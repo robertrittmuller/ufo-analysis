@@ -181,7 +181,9 @@ Stack the narrative and network layouts at 1000px, the map and timeline at 980px
 
 **The overlay rule.** Use brushed metal on navigation and totals. Keep reading surfaces smooth. Use shadows under the illustrated instruments, open menu and tooltips.
 
-The landscape shifts down by 32% of scroll distance while visible. Reduced motion disables that shift, hover transforms, transitions and automatic network rotation.
+The landscape shifts down by 32% of scroll distance while visible. Keep the beacon and rim lights anchored to the craft in all three compositions. Let mist move faster than the clouds, and keep the radar bezel still while the beam sweeps.
+
+The scene control pauses the lights, weather and both radar sweeps. Keep that choice when the reader leaves the overview and returns. Pause offscreen loops. Reduced motion shows the original still artwork and disables parallax, hover transforms, transitions and automatic network rotation.
 
 ## Shapes
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-24T16:55:48Z",
+  "generatedAt": "2026-12-24T17:10:20Z",
   "title": "UFO Dashboard",
   "extensions": {
     "colorMeta": {
@@ -418,6 +418,26 @@
         "name": "instrument",
         "value": "0.22s cubic-bezier(.18,.82,.25,1)",
         "purpose": "Lift an archive icon by 3px on hover"
+      },
+      {
+        "name": "beacon",
+        "value": "3.8s ease-in-out",
+        "purpose": "Pulse the beacon on the dome"
+      },
+      {
+        "name": "lamp",
+        "value": "5.8s ease-in-out",
+        "purpose": "Brighten the rim lamps in sequence, 420ms apart"
+      },
+      {
+        "name": "wind",
+        "value": "52s linear",
+        "purpose": "Move the upper clouds with a second pass at 38s and mist at 32s and 24s"
+      },
+      {
+        "name": "sweep",
+        "value": "4.8s linear",
+        "purpose": "Rotate the amber beam in both radar icons"
       }
     ],
     "breakpoints": [
