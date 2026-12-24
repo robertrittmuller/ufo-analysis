@@ -4,7 +4,7 @@ An interactive research dashboard for the U.S. Department of War [PURSUE](https:
 
 **[View the live dashboard →](https://ufo-analysis.rittmuller.com/)**
 
-![Overview with archive totals, incident map and timeline](docs/screenshots/overview.jpg)
+![UFO Dashboard with an illustrated landing at dusk, archive totals, an incident map and a yearly timeline](docs/screenshots/overview.jpg)
 
 This is an independent project. It is not affiliated with, endorsed by, or operated by any government agency. Summaries, classifications and assessments are machine-generated research aids; check the cited page of the original file before quoting or relying on a claim.
 
@@ -36,16 +36,16 @@ Every report also has a plain, crawlable HTML page at `/files/<id>/` that links 
 
 <table>
 <tr>
-<td width="50%"><a href="docs/screenshots/overview-timeline-map.jpg"><img src="docs/screenshots/overview-timeline-map.jpg" alt="Incident timeline and world map of incident positions"></a><br><sub><b>Overview</b> – incidents over time and where they were reported, coloured by how each position was obtained.</sub></td>
-<td width="50%"><a href="docs/screenshots/connections.jpg"><img src="docs/screenshots/connections.jpg" alt="Connections 3D network of linked incidents"></a><br><sub><b>Connections</b> – incidents linked by explicit factors, with people and missions as hub nodes.</sub></td>
+<td width="50%" valign="top"><a href="docs/screenshots/overview-timeline-map.jpg"><img src="docs/screenshots/overview-timeline-map.jpg" alt="World map and timeline of incidents by decade with both reading guides expanded"></a><br><sub><b>Overview</b> – incidents over time and where they were reported, coloured by how each position was obtained.</sub></td>
+<td width="50%" valign="top"><a href="docs/screenshots/connections.jpg"><img src="docs/screenshots/connections.jpg" alt="Connections 3D network of linked incidents"></a><br><sub><b>Connections</b> – incidents linked by explicit factors, with people and missions as hub nodes.</sub></td>
 </tr>
 <tr>
-<td width="50%"><a href="docs/screenshots/reports.jpg"><img src="docs/screenshots/reports.jpg" alt="Reports browser with filters"></a><br><sub><b>Reports</b> – one deep report per file, filterable by media, agency, kind, disposition, release, theme and more.</sub></td>
-<td width="50%"><a href="docs/screenshots/report.jpg"><img src="docs/screenshots/report.jpg" alt="A deep report with page-cited key points"></a><br><sub><b>Deep report</b> – summary and key points with page chips that open the source text, then every incident in the file.</sub></td>
+<td width="50%" valign="top"><a href="docs/screenshots/reports.jpg"><img src="docs/screenshots/reports.jpg" alt="Reports browser with filters"></a><br><sub><b>Reports</b> – one deep report per file, filterable by media, agency, kind, disposition, release, theme and more.</sub></td>
+<td width="50%" valign="top"><a href="docs/screenshots/report.jpg"><img src="docs/screenshots/report.jpg" alt="A deep report with page-cited key points"></a><br><sub><b>Deep report</b> – summary and key points with page chips that open the source text, then every incident in the file.</sub></td>
 </tr>
 <tr>
-<td width="50%"><a href="docs/screenshots/incidents.jpg"><img src="docs/screenshots/incidents.jpg" alt="Incidents table with filters and CSV/JSON export"></a><br><sub><b>Incidents</b> – every account in one filterable, exportable table.</sub></td>
-<td width="50%"><a href="docs/screenshots/search.jpg"><img src="docs/screenshots/search.jpg" alt="Full-text search results with highlighted matches"></a><br><sub><b>Full-text search</b> – every page and transcript, with the matching passage and page number.</sub></td>
+<td width="50%" valign="top"><a href="docs/screenshots/incidents.jpg"><img src="docs/screenshots/incidents.jpg" alt="Incidents table with filters and CSV/JSON export"></a><br><sub><b>Incidents</b> – every account in one filterable, exportable table.</sub></td>
+<td width="50%" valign="top"><a href="docs/screenshots/search.jpg"><img src="docs/screenshots/search.jpg" alt="Full-text search results with highlighted matches"></a><br><sub><b>Full-text search</b> – every page and transcript, with the matching passage and page number.</sub></td>
 </tr>
 </table>
 
