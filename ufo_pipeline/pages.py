@@ -65,8 +65,9 @@ def _shell(title: str, description: str, url: str, image: str, body: str, json_l
 <meta property="og:url" content="{_e(url)}">
 <meta property="og:image" content="{_e(image)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#191f26">
+<meta name="theme-color" content="#152130">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/michroma.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/app.css{css_version}">
 <script type="application/ld+json">{ld}</script>
 </head>

@@ -478,7 +478,7 @@ function viewOverview(main) {
       <div class="atmosphere" hidden></div>
     </div>
     <div class="hero-copy">
-      <h1 id="archive-title">Declassified<br>UFO Files</h1>
+      <h1 id="archive-title">Declassified <span>UFO Files</span></h1>
       <p class="lead">An independent analysis of U.S. government records on unidentified aerial phenomena.</p>
       <div class="cta">
         <a class="btn primary" href="#/reports">Browse reports ${icon("arrow")}</a>
@@ -613,7 +613,9 @@ function viewOverview(main) {
     renderTimeline();
   }));
   let plotWidth;
-  App.overviewObserver = new ResizeObserver((entries) => {
+  // Redrawing the plot can change its height. Let the resize pass finish first.
+  App.overviewObserver = new ResizeObserver((entries) => requestAnimationFrame(() => {
+    if (!plot.isConnected) return;
     for (const { target } of entries) {
       if (target === narr) narr.style.setProperty("--narr-h", narr.offsetHeight + "px");
       if (target === plot && plotWidth !== plot.clientWidth) {
@@ -621,7 +623,7 @@ function viewOverview(main) {
         renderTimeline();
       }
     }
-  });
+  }));
   App.overviewObserver.observe(plot);
   if (narr) App.overviewObserver.observe(narr);
 }

@@ -2,21 +2,21 @@
 name: UFO Dashboard
 description: An illustrated guide to declassified US government UFO and UAP records.
 colors:
-  base: "#101419"
-  surface: "#1c2229"
-  surface-2: "#252d36"
-  surface-3: "#303b47"
-  ink: "#f5f5f2"
-  ink-2: "#d4dbe1"
-  muted: "#b5c1cb"
-  dim: "#a2b0bf"
-  line: "#515d68"
-  hair: "#38434e"
-  axis: "#758290"
-  accent: "#ffa258"
-  accent-soft: "#493326"
-  link: "#9ecdef"
-  night: "#0c1219"
+  base: "#111b29"
+  surface: "#1b293a"
+  surface-2: "#233346"
+  surface-3: "#304158"
+  ink: "#f5f2eb"
+  ink-2: "#d5deea"
+  muted: "#b9c8da"
+  dim: "#a4b6cb"
+  line: "#50647a"
+  hair: "#34485e"
+  axis: "#8095ae"
+  accent: "#ffae73"
+  accent-soft: "#48342c"
+  link: "#a6d4fa"
+  night: "#0c1522"
   s1: "#89b8db"
   s2: "#ff8a4c"
   s3: "#86c7aa"
@@ -28,23 +28,26 @@ colors:
   crit: "#ff9f99"
 typography:
   display:
-    fontFamily: 'Jost, "Avenir Next", sans-serif'
-    fontSize: "clamp(4rem, 6.05vw, 6rem)"
-    fontWeight: 640
-    lineHeight: 0.96
-    letterSpacing: "-0.023em"
+    fontFamily: 'Michroma, "Avenir Next", sans-serif'
+    fontSize: "min(3.8vw, 4.25rem)"
+    fontWeight: 400
+    lineHeight: 1.24
+    letterSpacing: "0.015em"
   headline:
-    fontFamily: 'Jost, "Avenir Next", sans-serif'
-    fontSize: "2.625rem"
-    fontWeight: 600
-    lineHeight: 1.08
-    letterSpacing: "-0.035em"
-  title:
-    fontFamily: 'Jost, "Avenir Next", sans-serif'
-    fontSize: "1.625rem"
-    fontWeight: 600
+    fontFamily: 'Michroma, "Avenir Next", sans-serif'
+    fontSize: "2.125rem"
+    fontWeight: 400
     lineHeight: 1.2
-    letterSpacing: "-0.02em"
+  title:
+    fontFamily: 'Michroma, "Avenir Next", sans-serif'
+    fontSize: "1.25rem"
+    fontWeight: 400
+    lineHeight: 1.35
+  publisher:
+    fontFamily: 'Jost, "Avenir Next", sans-serif'
+    fontSize: "1.15rem"
+    fontWeight: 500
+    lineHeight: 1
   body:
     fontFamily: 'Inter, "Helvetica Neue", sans-serif'
     fontSize: "15px"
@@ -84,7 +87,7 @@ components:
     rounded: "{rounded.control}"
     padding: "9px 15px"
   button-hover:
-    backgroundColor: "#414b56"
+    backgroundColor: "#445871"
   button-primary:
     backgroundColor: "{colors.accent}"
     textColor: "#21160f"
@@ -92,7 +95,7 @@ components:
     rounded: "{rounded.control}"
     padding: "9px 15px"
   button-primary-hover:
-    backgroundColor: "#ffb473"
+    backgroundColor: "#ffc28d"
   button-icon:
     backgroundColor: "{colors.surface-3}"
     textColor: "{colors.ink}"
@@ -106,7 +109,7 @@ components:
     padding: "6px 8px"
   navigation:
     textColor: "{colors.ink}"
-    backgroundColor: "#191f26"
+    backgroundColor: "#152130"
     height: "72px"
   chip:
     textColor: "{colors.ink-2}"
@@ -125,8 +128,8 @@ components:
     backgroundColor: "{colors.surface-3}"
     textColor: "{colors.accent}"
   metric:
-    backgroundColor: "#2c343e"
-    textColor: "#dde3e9"
+    backgroundColor: "#253344"
+    textColor: "{colors.ink-2}"
 ---
 
 # UFO Dashboard
@@ -141,7 +144,7 @@ The archive uses the same geometric lettering at a smaller scale. Short labels, 
 
 **Key Characteristics**
 
-- Silver lettering on graphite panels
+- Ivory lettering on blue steel panels
 - Amber controls and cool blue links
 - Direct labels beside chart marks
 
@@ -161,13 +164,13 @@ The five series use steel blue, orange, mint, gold and rose. Each view names its
 
 ### Neutral
 
-Gunmetal panels sit on graphite. Use off-white for titles, silver for summaries and blue-grey for metadata. Hairlines divide rows. Stronger lines frame controls.
+Blue steel panels sit on a deep dusk background. Use ivory for titles, silver for summaries and blue-grey for metadata. Hairlines divide rows. Stronger lines frame controls.
 
 **The source rule.** Pair the record and the machine assessment with explicit headings and separate top borders, slate for the record and orange for the assessment.
 
 ## Typography
 
-Jost sets the opening title, page headings, section titles and totals. Report titles narrow to 38ch at 2.25rem. Inter carries the prose, labels and controls. Set source transcripts in monospace and preserve line breaks.
+Michroma sets the dashboard name, opening title, page and section headings, report titles and totals. Use its regular weight. On the opening title, enlarge the second line to 1.38em and place a short copper, amber and ivory stripe beneath it. Report titles narrow to 32ch at 1.75rem. Reserve Jost for the publisher name. Inter carries prose, quotations, dense subheadings, labels and controls. Set source transcripts in monospace and preserve line breaks.
 
 **The figures rule.** Use tabular figures for totals, chart labels and numeric columns. Align table numbers to the right.
 

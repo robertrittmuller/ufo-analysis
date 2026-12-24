@@ -1,217 +1,217 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-24T17:10:20Z",
+  "generatedAt": "2026-12-24T18:03:26Z",
   "title": "UFO Dashboard",
   "extensions": {
     "colorMeta": {
       "base": {
         "role": "neutral",
-        "displayName": "Graphite",
+        "displayName": "Dusk blue",
         "tonalRamp": [
-          "oklch(15% 0.0024 254.1)",
-          "oklch(26% 0.0050 254.1)",
-          "oklch(38% 0.0080 254.1)",
-          "oklch(49% 0.0108 254.1)",
-          "oklch(61% 0.0120 254.1)",
-          "oklch(72% 0.0101 254.1)",
-          "oklch(84% 0.0057 254.1)",
-          "oklch(95% 0.0016 254.1)"
+          "oklch(15% 0.0063 256.9)",
+          "oklch(26% 0.0131 256.9)",
+          "oklch(38% 0.0210 256.9)",
+          "oklch(49% 0.0281 256.9)",
+          "oklch(61% 0.0313 256.9)",
+          "oklch(72% 0.0263 256.9)",
+          "oklch(84% 0.0150 256.9)",
+          "oklch(95% 0.0041 256.9)"
         ]
       },
       "surface": {
         "role": "neutral",
-        "displayName": "Gunmetal",
+        "displayName": "Blue steel",
         "tonalRamp": [
-          "oklch(15% 0.0032 252.4)",
-          "oklch(26% 0.0067 252.4)",
-          "oklch(38% 0.0107 252.4)",
-          "oklch(49% 0.0144 252.4)",
-          "oklch(61% 0.0160 252.4)",
-          "oklch(72% 0.0134 252.4)",
-          "oklch(84% 0.0077 252.4)",
-          "oklch(95% 0.0021 252.4)"
+          "oklch(15% 0.0074 253.8)",
+          "oklch(26% 0.0156 253.8)",
+          "oklch(38% 0.0248 253.8)",
+          "oklch(49% 0.0333 253.8)",
+          "oklch(61% 0.0371 253.8)",
+          "oklch(72% 0.0311 253.8)",
+          "oklch(84% 0.0178 253.8)",
+          "oklch(95% 0.0048 253.8)"
         ]
       },
       "surface-2": {
         "role": "neutral",
         "displayName": "Dark steel",
         "tonalRamp": [
-          "oklch(15% 0.0040 251.5)",
-          "oklch(26% 0.0084 251.5)",
-          "oklch(38% 0.0133 251.5)",
-          "oklch(49% 0.0179 251.5)",
-          "oklch(61% 0.0199 251.5)",
-          "oklch(72% 0.0167 251.5)",
-          "oklch(84% 0.0096 251.5)",
-          "oklch(95% 0.0026 251.5)"
+          "oklch(15% 0.0081 253.2)",
+          "oklch(26% 0.0169 253.2)",
+          "oklch(38% 0.0270 253.2)",
+          "oklch(49% 0.0363 253.2)",
+          "oklch(61% 0.0403 253.2)",
+          "oklch(72% 0.0339 253.2)",
+          "oklch(84% 0.0194 253.2)",
+          "oklch(95% 0.0052 253.2)"
         ]
       },
       "surface-3": {
         "role": "neutral",
         "displayName": "Slate steel",
         "tonalRamp": [
-          "oklch(15% 0.0051 250.8)",
-          "oklch(26% 0.0108 250.8)",
-          "oklch(38% 0.0172 250.8)",
-          "oklch(49% 0.0231 250.8)",
-          "oklch(61% 0.0257 250.8)",
-          "oklch(72% 0.0216 250.8)",
-          "oklch(84% 0.0123 250.8)",
-          "oklch(95% 0.0033 250.8)"
+          "oklch(15% 0.0091 256.1)",
+          "oklch(26% 0.0191 256.1)",
+          "oklch(38% 0.0305 256.1)",
+          "oklch(49% 0.0410 256.1)",
+          "oklch(61% 0.0455 256.1)",
+          "oklch(72% 0.0382 256.1)",
+          "oklch(84% 0.0218 256.1)",
+          "oklch(95% 0.0059 256.1)"
         ]
       },
       "ink": {
         "role": "neutral",
-        "displayName": "Off-white",
+        "displayName": "Ivory",
         "tonalRamp": [
-          "oklch(15% 0.0008 106.5)",
-          "oklch(26% 0.0017 106.5)",
-          "oklch(38% 0.0027 106.5)",
-          "oklch(49% 0.0036 106.5)",
-          "oklch(61% 0.0040 106.5)",
-          "oklch(72% 0.0033 106.5)",
-          "oklch(84% 0.0019 106.5)",
-          "oklch(95% 0.0005 106.5)"
+          "oklch(15% 0.0020 87.5)",
+          "oklch(26% 0.0041 87.5)",
+          "oklch(38% 0.0066 87.5)",
+          "oklch(49% 0.0089 87.5)",
+          "oklch(61% 0.0098 87.5)",
+          "oklch(72% 0.0083 87.5)",
+          "oklch(84% 0.0047 87.5)",
+          "oklch(95% 0.0013 87.5)"
         ]
       },
       "ink-2": {
         "role": "neutral",
         "displayName": "Silver",
         "tonalRamp": [
-          "oklch(15% 0.0022 243.7)",
-          "oklch(26% 0.0047 243.7)",
-          "oklch(38% 0.0075 243.7)",
-          "oklch(49% 0.0101 243.7)",
-          "oklch(61% 0.0112 243.7)",
-          "oklch(72% 0.0094 243.7)",
-          "oklch(84% 0.0054 243.7)",
-          "oklch(95% 0.0015 243.7)"
+          "oklch(15% 0.0038 255.5)",
+          "oklch(26% 0.0080 255.5)",
+          "oklch(38% 0.0128 255.5)",
+          "oklch(49% 0.0172 255.5)",
+          "oklch(61% 0.0191 255.5)",
+          "oklch(72% 0.0161 255.5)",
+          "oklch(84% 0.0092 255.5)",
+          "oklch(95% 0.0025 255.5)"
         ]
       },
       "muted": {
         "role": "neutral",
         "displayName": "Blue-grey",
         "tonalRamp": [
-          "oklch(15% 0.0039 243.0)",
-          "oklch(26% 0.0081 243.0)",
-          "oklch(38% 0.0130 243.0)",
-          "oklch(49% 0.0174 243.0)",
-          "oklch(61% 0.0194 243.0)",
-          "oklch(72% 0.0163 243.0)",
-          "oklch(84% 0.0093 243.0)",
-          "oklch(95% 0.0025 243.0)"
+          "oklch(15% 0.0060 253.0)",
+          "oklch(26% 0.0127 253.0)",
+          "oklch(38% 0.0202 253.0)",
+          "oklch(49% 0.0271 253.0)",
+          "oklch(61% 0.0302 253.0)",
+          "oklch(72% 0.0253 253.0)",
+          "oklch(84% 0.0145 253.0)",
+          "oklch(95% 0.0039 253.0)"
         ]
       },
       "dim": {
         "role": "neutral",
         "displayName": "Soft blue-grey",
         "tonalRamp": [
-          "oklch(15% 0.0053 250.0)",
-          "oklch(26% 0.0112 250.0)",
-          "oklch(38% 0.0179 250.0)",
-          "oklch(49% 0.0240 250.0)",
-          "oklch(61% 0.0267 250.0)",
-          "oklch(72% 0.0224 250.0)",
-          "oklch(84% 0.0128 250.0)",
-          "oklch(95% 0.0035 250.0)"
+          "oklch(15% 0.0072 252.3)",
+          "oklch(26% 0.0152 252.3)",
+          "oklch(38% 0.0242 252.3)",
+          "oklch(49% 0.0325 252.3)",
+          "oklch(61% 0.0361 252.3)",
+          "oklch(72% 0.0304 252.3)",
+          "oklch(84% 0.0173 252.3)",
+          "oklch(95% 0.0047 252.3)"
         ]
       },
       "line": {
         "role": "neutral",
         "displayName": "Divider",
         "tonalRamp": [
-          "oklch(15% 0.0047 246.0)",
-          "oklch(26% 0.0098 246.0)",
-          "oklch(38% 0.0156 246.0)",
-          "oklch(49% 0.0209 246.0)",
-          "oklch(61% 0.0233 246.0)",
-          "oklch(72% 0.0196 246.0)",
-          "oklch(84% 0.0112 246.0)",
-          "oklch(95% 0.0030 246.0)"
+          "oklch(15% 0.0086 251.1)",
+          "oklch(26% 0.0180 251.1)",
+          "oklch(38% 0.0287 251.1)",
+          "oklch(49% 0.0386 251.1)",
+          "oklch(61% 0.0429 251.1)",
+          "oklch(72% 0.0360 251.1)",
+          "oklch(84% 0.0206 251.1)",
+          "oklch(95% 0.0056 251.1)"
         ]
       },
       "hair": {
         "role": "neutral",
         "displayName": "Hairline",
         "tonalRamp": [
-          "oklch(15% 0.0048 248.5)",
-          "oklch(26% 0.0100 248.5)",
-          "oklch(38% 0.0159 248.5)",
-          "oklch(49% 0.0214 248.5)",
-          "oklch(61% 0.0238 248.5)",
-          "oklch(72% 0.0200 248.5)",
-          "oklch(84% 0.0114 248.5)",
-          "oklch(95% 0.0031 248.5)"
+          "oklch(15% 0.0090 251.4)",
+          "oklch(26% 0.0190 251.4)",
+          "oklch(38% 0.0303 251.4)",
+          "oklch(49% 0.0407 251.4)",
+          "oklch(61% 0.0452 251.4)",
+          "oklch(72% 0.0380 251.4)",
+          "oklch(84% 0.0217 251.4)",
+          "oklch(95% 0.0059 251.4)"
         ]
       },
       "axis": {
         "role": "neutral",
         "displayName": "Field outline",
         "tonalRamp": [
-          "oklch(15% 0.0053 250.2)",
-          "oklch(26% 0.0110 250.2)",
-          "oklch(38% 0.0176 250.2)",
-          "oklch(49% 0.0237 250.2)",
-          "oklch(61% 0.0263 250.2)",
-          "oklch(72% 0.0221 250.2)",
-          "oklch(84% 0.0126 250.2)",
-          "oklch(95% 0.0034 250.2)"
+          "oklch(15% 0.0089 252.9)",
+          "oklch(26% 0.0186 252.9)",
+          "oklch(38% 0.0297 252.9)",
+          "oklch(49% 0.0399 252.9)",
+          "oklch(61% 0.0444 252.9)",
+          "oklch(72% 0.0373 252.9)",
+          "oklch(84% 0.0213 252.9)",
+          "oklch(95% 0.0058 252.9)"
         ]
       },
       "accent": {
         "role": "primary",
         "displayName": "Amber",
         "tonalRamp": [
-          "oklch(15% 0.0284 57.2)",
-          "oklch(26% 0.0596 57.2)",
-          "oklch(38% 0.0951 57.2)",
-          "oklch(49% 0.1278 57.2)",
-          "oklch(61% 0.1420 57.2)",
-          "oklch(72% 0.1193 57.2)",
-          "oklch(84% 0.0682 57.2)",
-          "oklch(95% 0.0185 57.2)"
+          "oklch(15% 0.0242 56.2)",
+          "oklch(26% 0.0509 56.2)",
+          "oklch(38% 0.0812 56.2)",
+          "oklch(49% 0.1091 56.2)",
+          "oklch(61% 0.1212 56.2)",
+          "oklch(72% 0.1018 56.2)",
+          "oklch(84% 0.0582 56.2)",
+          "oklch(95% 0.0158 56.2)"
         ]
       },
       "accent-soft": {
         "role": "primary",
         "displayName": "Deep copper",
         "tonalRamp": [
-          "oklch(15% 0.0077 51.6)",
-          "oklch(26% 0.0162 51.6)",
-          "oklch(38% 0.0259 51.6)",
-          "oklch(49% 0.0348 51.6)",
-          "oklch(61% 0.0386 51.6)",
-          "oklch(72% 0.0325 51.6)",
-          "oklch(84% 0.0186 51.6)",
-          "oklch(95% 0.0050 51.6)"
+          "oklch(15% 0.0064 42.8)",
+          "oklch(26% 0.0135 42.8)",
+          "oklch(38% 0.0215 42.8)",
+          "oklch(49% 0.0289 42.8)",
+          "oklch(61% 0.0322 42.8)",
+          "oklch(72% 0.0270 42.8)",
+          "oklch(84% 0.0154 42.8)",
+          "oklch(95% 0.0042 42.8)"
         ]
       },
       "link": {
         "role": "secondary",
         "displayName": "Cool blue",
         "tonalRamp": [
-          "oklch(15% 0.0138 240.1)",
-          "oklch(26% 0.0289 240.1)",
-          "oklch(38% 0.0461 240.1)",
-          "oklch(49% 0.0619 240.1)",
-          "oklch(61% 0.0688 240.1)",
-          "oklch(72% 0.0578 240.1)",
-          "oklch(84% 0.0330 240.1)",
-          "oklch(95% 0.0089 240.1)"
+          "oklch(15% 0.0144 243.7)",
+          "oklch(26% 0.0302 243.7)",
+          "oklch(38% 0.0481 243.7)",
+          "oklch(49% 0.0646 243.7)",
+          "oklch(61% 0.0718 243.7)",
+          "oklch(72% 0.0603 243.7)",
+          "oklch(84% 0.0345 243.7)",
+          "oklch(95% 0.0093 243.7)"
         ]
       },
       "night": {
         "role": "secondary",
         "displayName": "Midnight blue",
         "tonalRamp": [
-          "oklch(15% 0.0035 252.6)",
-          "oklch(26% 0.0073 252.6)",
-          "oklch(38% 0.0116 252.6)",
-          "oklch(49% 0.0155 252.6)",
-          "oklch(61% 0.0173 252.6)",
-          "oklch(72% 0.0145 252.6)",
-          "oklch(84% 0.0083 252.6)",
-          "oklch(95% 0.0022 252.6)"
+          "oklch(15% 0.0059 257.5)",
+          "oklch(26% 0.0125 257.5)",
+          "oklch(38% 0.0199 257.5)",
+          "oklch(49% 0.0268 257.5)",
+          "oklch(61% 0.0297 257.5)",
+          "oklch(72% 0.0250 257.5)",
+          "oklch(84% 0.0143 257.5)",
+          "oklch(95% 0.0039 257.5)"
         ]
       },
       "s1": {
@@ -369,6 +369,10 @@
       "source": {
         "displayName": "Source",
         "purpose": "Source page transcripts"
+      },
+      "publisher": {
+        "displayName": "Publisher",
+        "purpose": "Robert Rittmuller wordmark"
       }
     },
     "shadows": [
@@ -490,7 +494,7 @@
       "refersTo": "button-primary",
       "description": "Submit a full-text search.",
       "html": "<button class=\"ds-btn\" type=\"button\">Search</button>",
-      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:560 14px/1.45 var(--sans,Inter, \"Helvetica Neue\", sans-serif);border:1px solid var(--axis,#758290);border-radius:5px;padding:9px 15px;color:var(--ink,#f5f5f2);background:linear-gradient(#39434e,#222931);cursor:pointer;text-decoration:none;transition:color .18s,border-color .18s,background-color .18s;}.ds-btn:hover{background:#414b56;border-color:var(--ink-2,#d4dbe1)}.ds-btn{background:linear-gradient(#ffab63,#f38138);border-color:#ffaf69;color:#21160f;font-weight:650}.ds-btn:hover{background:#ffb473;border-color:#ffce98}.ds-btn:focus-visible{outline:3px solid var(--accent,#ffa258);outline-offset:3px}@media(prefers-reduced-motion:reduce){.ds-btn{transition:none}}"
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:560 14px/1.45 var(--sans,Inter, \"Helvetica Neue\", sans-serif);border:1px solid var(--axis,#8095ae);border-radius:5px;padding:9px 15px;color:var(--ink,#f5f2eb);background:linear-gradient(#3b4d63,#213044);cursor:pointer;text-decoration:none;transition:color .18s,border-color .18s,background-color .18s;}.ds-btn:hover{background:#445871;border-color:var(--ink-2,#d5deea)}.ds-btn{background:linear-gradient(#ffc491,#f3985a);border-color:#ffc38a;color:#21160f;font-weight:650}.ds-btn:hover{background:#ffc28d;border-color:#ffdbb6}.ds-btn:focus-visible{outline:3px solid var(--accent,#ffae73);outline-offset:3px}@media(prefers-reduced-motion:reduce){.ds-btn{transition:none}}"
     },
     {
       "name": "Secondary action",
@@ -498,15 +502,15 @@
       "refersTo": "button",
       "description": "Keep report tools visually secondary.",
       "html": "<button class=\"ds-btn\" type=\"button\">Copy citation</button>",
-      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:560 14px/1.45 var(--sans,Inter, \"Helvetica Neue\", sans-serif);border:1px solid var(--axis,#758290);border-radius:5px;padding:9px 15px;color:var(--ink,#f5f5f2);background:linear-gradient(#39434e,#222931);cursor:pointer;text-decoration:none;transition:color .18s,border-color .18s,background-color .18s;}.ds-btn:hover{background:#414b56;border-color:var(--ink-2,#d4dbe1)}.ds-btn:focus-visible{outline:3px solid var(--accent,#ffa258);outline-offset:3px}@media(prefers-reduced-motion:reduce){.ds-btn{transition:none}}"
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:560 14px/1.45 var(--sans,Inter, \"Helvetica Neue\", sans-serif);border:1px solid var(--axis,#8095ae);border-radius:5px;padding:9px 15px;color:var(--ink,#f5f2eb);background:linear-gradient(#3b4d63,#213044);cursor:pointer;text-decoration:none;transition:color .18s,border-color .18s,background-color .18s;}.ds-btn:hover{background:#445871;border-color:var(--ink-2,#d5deea)}.ds-btn:focus-visible{outline:3px solid var(--accent,#ffae73);outline-offset:3px}@media(prefers-reduced-motion:reduce){.ds-btn{transition:none}}"
     },
     {
       "name": "Map control",
       "kind": "button",
       "refersTo": "button-icon",
       "description": "Open the expanded map.",
-      "html": "<button class=\"ds-btn\" type=\"button\" aria-label=\"Expand map\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"bevel\"><path d=\"M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6\"/><path d=\"M10 12h4\" stroke=\"#ffa258\"/></svg></button>",
-      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:560 14px/1.45 var(--sans,Inter, \"Helvetica Neue\", sans-serif);border:1px solid var(--axis,#758290);border-radius:5px;padding:9px 15px;color:var(--ink,#f5f5f2);background:linear-gradient(#39434e,#222931);cursor:pointer;text-decoration:none;transition:color .18s,border-color .18s,background-color .18s;}.ds-btn:hover{background:#414b56;border-color:var(--ink-2,#d4dbe1)}.ds-btn{padding:8px;border-color:var(--line,#515d68)}.ds-btn svg{width:17px;height:17px}.ds-btn:focus-visible{outline:3px solid var(--accent,#ffa258);outline-offset:3px}@media(prefers-reduced-motion:reduce){.ds-btn{transition:none}}"
+      "html": "<button class=\"ds-btn\" type=\"button\" aria-label=\"Expand map\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"bevel\"><path d=\"M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6\"/><path d=\"M10 12h4\" stroke=\"#ffae73\"/></svg></button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:560 14px/1.45 var(--sans,Inter, \"Helvetica Neue\", sans-serif);border:1px solid var(--axis,#8095ae);border-radius:5px;padding:9px 15px;color:var(--ink,#f5f2eb);background:linear-gradient(#3b4d63,#213044);cursor:pointer;text-decoration:none;transition:color .18s,border-color .18s,background-color .18s;}.ds-btn:hover{background:#445871;border-color:var(--ink-2,#d5deea)}.ds-btn{padding:8px;border-color:var(--line,#50647a)}.ds-btn svg{width:17px;height:17px}.ds-btn:focus-visible{outline:3px solid var(--accent,#ffae73);outline-offset:3px}@media(prefers-reduced-motion:reduce){.ds-btn{transition:none}}"
     },
     {
       "name": "Search field",
@@ -514,7 +518,7 @@
       "refersTo": "filter",
       "description": "Search within a report.",
       "html": "<label class=\"ds-filter\">Find in this file<input type=\"search\" placeholder=\"word or phrase\"></label>",
-      "css": ".ds-filter{display:flex;flex-direction:column;gap:5px;font:550 13px/1.55 var(--sans,Inter, \"Helvetica Neue\", sans-serif);color:var(--muted,#b5c1cb)}.ds-filter input{font:400 14px/1.55 var(--sans,Inter, \"Helvetica Neue\", sans-serif);width:100%;min-width:0;height:40px;background:var(--surface,#1c2229);color:inherit;caret-color:var(--accent,#ffa258);border:1px solid var(--axis,#758290);border-radius:5px;padding:6px 8px}.ds-filter input::placeholder{color:var(--dim,#a2b0bf)}.ds-filter input:focus,.ds-filter input:focus-visible{outline:2px solid var(--accent,#ffa258);outline-offset:1px}@media(max-width:700px){.ds-filter input{font-size:16px}}"
+      "css": ".ds-filter{display:flex;flex-direction:column;gap:5px;font:550 13px/1.55 var(--sans,Inter, \"Helvetica Neue\", sans-serif);color:var(--muted,#b9c8da)}.ds-filter input{font:400 14px/1.55 var(--sans,Inter, \"Helvetica Neue\", sans-serif);width:100%;min-width:0;height:40px;background:var(--surface,#1b293a);color:inherit;caret-color:var(--accent,#ffae73);border:1px solid var(--axis,#8095ae);border-radius:5px;padding:6px 8px}.ds-filter input::placeholder{color:var(--dim,#a4b6cb)}.ds-filter input:focus,.ds-filter input:focus-visible{outline:2px solid var(--accent,#ffae73);outline-offset:1px}@media(max-width:700px){.ds-filter input{font-size:16px}}"
     },
     {
       "name": "Sections",
@@ -522,7 +526,7 @@
       "refersTo": "navigation",
       "description": "Identify the current archive section.",
       "html": "<nav class=\"ds-nav\" aria-label=\"Sections\"><a href=\"#/\" aria-current=\"page\">Overview</a><a href=\"#/reports\">Reports</a><a href=\"#/incidents\">Incidents</a></nav>",
-      "css": ".ds-nav{display:flex;gap:16px;height:72px;background:linear-gradient(#343e48,#151b22);border-bottom:1px solid var(--line,#515d68)}.ds-nav a{position:relative;display:flex;align-items:center;font:520 14px/1.55 var(--sans,Inter, \"Helvetica Neue\", sans-serif);color:var(--ink,#f5f5f2);text-decoration:none;transition:color .18s,border-color .18s,background-color .18s;}.ds-nav a[aria-current],.ds-nav a:hover{color:var(--accent,#ffa258)}.ds-nav a[aria-current]::after{content:\"\";position:absolute;inset:auto 0 -1px;height:3px;background:var(--accent,#ffa258)}.ds-nav a:focus-visible{outline:3px solid var(--accent,#ffa258);outline-offset:3px}@media(prefers-reduced-motion:reduce){.ds-nav a{transition:none}}"
+      "css": ".ds-nav{display:flex;gap:16px;height:72px;background:linear-gradient(#263649,#101b2b);border-bottom:1px solid var(--line,#50647a)}.ds-nav a{position:relative;display:flex;align-items:center;font:520 14px/1.55 var(--sans,Inter, \"Helvetica Neue\", sans-serif);color:var(--ink,#f5f2eb);text-decoration:none;transition:color .18s,border-color .18s,background-color .18s;}.ds-nav a[aria-current],.ds-nav a:hover{color:var(--accent,#ffae73)}.ds-nav a[aria-current]::after{content:\"\";position:absolute;inset:auto 0 -1px;height:3px;background:var(--accent,#ffae73)}.ds-nav a:focus-visible{outline:3px solid var(--accent,#ffae73);outline-offset:3px}@media(prefers-reduced-motion:reduce){.ds-nav a{transition:none}}"
     },
     {
       "name": "Account label",
@@ -530,7 +534,7 @@
       "refersTo": "chip",
       "description": "Identify an account already represented in the archive.",
       "html": "<span class=\"ds-chip\">repeat account</span>",
-      "css": ".ds-chip{display:inline-block;padding:1px 8px;border-radius:5px;border:1px solid var(--axis,#758290);color:var(--ink-2,#d4dbe1);font:400 12px/1.55 var(--sans,Inter, \"Helvetica Neue\", sans-serif)}"
+      "css": ".ds-chip{display:inline-block;padding:1px 8px;border-radius:5px;border:1px solid var(--axis,#8095ae);color:var(--ink-2,#d5deea);font:400 12px/1.55 var(--sans,Inter, \"Helvetica Neue\", sans-serif)}"
     },
     {
       "name": "Report card",
@@ -538,7 +542,7 @@
       "refersTo": "report-card",
       "description": "Open a file from the report index.",
       "html": "<a class=\"ds-report\" href=\"#/report/18-100754-general-1946-7-vol-2\"><div><span>Department of War</span><span>1946</span><span>28 pages</span></div><h3>Air Materiel Command flying disc memoranda and Project SIGN file, 1947</h3><p>This 28-page file consists of declassified Department of War / Army Air Forces and Air Materiel Command (AMC) memoranda…</p></a>",
-      "css": ".ds-report{display:flex;flex-direction:column;gap:8px;background:linear-gradient(#ffffff07,transparent 76px),var(--surface,#1c2229);color:var(--ink,#f5f5f2);border:1px solid var(--hair,#38434e);border-radius:10px;padding:20px;text-decoration:none;font:400 13.5px/1.55 var(--sans,Inter, \"Helvetica Neue\", sans-serif);transition:color .18s,border-color .18s,background-color .18s;}.ds-report:hover{border-color:var(--accent,#ffa258)}.ds-report div{display:flex;flex-wrap:wrap;gap:10px;color:var(--muted,#b5c1cb);font-size:12.5px}.ds-report h3{margin:0;font:600 19px/1.2 var(--display,Jost, \"Avenir Next\", sans-serif);letter-spacing:-.02em;text-wrap:balance}.ds-report p{margin:0;color:var(--ink-2,#d4dbe1)}.ds-report:focus-visible{outline:3px solid var(--accent,#ffa258);outline-offset:3px}@media(prefers-reduced-motion:reduce){.ds-report{transition:none}}"
+      "css": ".ds-report{display:flex;flex-direction:column;gap:8px;background:linear-gradient(#ffffff07,transparent 76px),var(--surface,#1b293a);color:var(--ink,#f5f2eb);border:1px solid var(--hair,#34485e);border-radius:10px;padding:20px;text-decoration:none;font:400 13.5px/1.55 var(--sans,Inter, \"Helvetica Neue\", sans-serif);transition:color .18s,border-color .18s,background-color .18s;}.ds-report:hover{border-color:var(--accent,#ffae73)}.ds-report div{display:flex;flex-wrap:wrap;gap:10px;color:var(--muted,#b9c8da);font-size:12.5px}.ds-report h3{margin:0;font:400 1rem/1.45 var(--display,Michroma, \"Avenir Next\", sans-serif);text-wrap:balance}.ds-report p{margin:0;color:var(--ink-2,#d5deea)}.ds-report:focus-visible{outline:3px solid var(--accent,#ffae73);outline-offset:3px}@media(prefers-reduced-motion:reduce){.ds-report{transition:none}}"
     },
     {
       "name": "Time interval",
@@ -546,7 +550,7 @@
       "refersTo": "interval",
       "description": "Choose the grouping of timeline bars.",
       "html": "<div class=\"ds-interval\" role=\"group\" aria-label=\"Group incidents by\"><button aria-pressed=\"true\">Year</button><button aria-pressed=\"false\">Decade</button></div>",
-      "css": ".ds-interval{display:inline-flex;gap:2px;padding:3px;background:var(--night,#0c1219);border-radius:6px}.ds-interval button{border:0;cursor:pointer;padding:5px 13px;color:var(--muted,#b5c1cb);background:transparent;font:550 13px/1.55 var(--sans,Inter, \"Helvetica Neue\", sans-serif);border-radius:4px;transition:color .18s,border-color .18s,background-color .18s;}.ds-interval button:hover{color:var(--ink,#f5f5f2)}.ds-interval button[aria-pressed=true]{background:linear-gradient(#39434e,#222931);color:var(--accent,#ffa258)}.ds-interval button:focus-visible{outline:3px solid var(--accent,#ffa258);outline-offset:3px}@media(prefers-reduced-motion:reduce){.ds-interval button{transition:none}}"
+      "css": ".ds-interval{display:inline-flex;gap:2px;padding:3px;background:var(--night,#0c1522);border-radius:6px}.ds-interval button{border:0;cursor:pointer;padding:5px 13px;color:var(--muted,#b9c8da);background:transparent;font:550 13px/1.55 var(--sans,Inter, \"Helvetica Neue\", sans-serif);border-radius:4px;transition:color .18s,border-color .18s,background-color .18s;}.ds-interval button:hover{color:var(--ink,#f5f2eb)}.ds-interval button[aria-pressed=true]{background:linear-gradient(#3b4d63,#213044);color:var(--accent,#ffae73)}.ds-interval button:focus-visible{outline:3px solid var(--accent,#ffae73);outline-offset:3px}@media(prefers-reduced-motion:reduce){.ds-interval button{transition:none}}"
     },
     {
       "name": "Archive total",
@@ -554,14 +558,14 @@
       "refersTo": "metric",
       "description": "Link a live count to its collection.",
       "html": "<a class=\"ds-total\" href=\"#/reports\"><i aria-hidden=\"true\"></i><span><b>601</b>Source files</span></a>",
-      "css": ".ds-total{display:flex;justify-content:center;align-items:center;gap:clamp(12px,1.1vw,22px);padding-block:clamp(22px,1.75vw,38px);text-decoration:none;background:linear-gradient(#48525d,#20262e);color:#dde3e9;font:400 14px/1.55 var(--sans,Inter, \"Helvetica Neue\", sans-serif)}.ds-total i{flex:none;width:clamp(50px,4.2vw,74px);aspect-ratio:210/230;background:url(\"dashboard/assets/instruments.webp\") 1.9% center / 517.14% auto no-repeat;filter:drop-shadow(0 3px 3px #04090f8c)}.ds-total b{display:block;margin-bottom:5px;font:520 clamp(2rem,2.7vw,3.125rem)/1 var(--display,Jost, \"Avenir Next\", sans-serif);letter-spacing:-.025em;font-variant-numeric:tabular-nums;color:var(--ink,#f5f5f2);transition:color .2s}.ds-total:hover b{color:var(--accent,#ffa258)}.ds-total:focus-visible{outline:3px solid var(--accent,#ffa258);outline-offset:-4px}@media(prefers-reduced-motion:reduce){.ds-total b{transition:none}}"
+      "css": ".ds-total{display:flex;justify-content:center;align-items:center;gap:clamp(12px,1.1vw,22px);padding-block:clamp(22px,1.75vw,38px);text-decoration:none;background:linear-gradient(#364a62,#142234);color:#d5deea;font:400 14px/1.55 var(--sans,Inter, \"Helvetica Neue\", sans-serif)}.ds-total i{flex:none;width:clamp(50px,4.2vw,74px);aspect-ratio:210/230;background:url(\"dashboard/assets/instruments.webp\") 1.9% center / 517.14% auto no-repeat;filter:drop-shadow(0 3px 3px #04090f8c)}.ds-total b{display:block;margin-bottom:7px;font:400 min(2.22vw,2.5rem)/1.1 var(--display,Michroma, \"Avenir Next\", sans-serif);letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:#ffdbab;transition:color .2s}.ds-total:hover b{color:var(--accent,#ffae73)}.ds-total:focus-visible{outline:3px solid var(--accent,#ffae73);outline-offset:-4px}@media(prefers-reduced-motion:reduce){.ds-total b{transition:none}}"
     }
   ],
   "narrative": {
     "northStar": "A field station at dusk",
     "overview": "Three investigators cross a mountain valley toward a grounded saucer in the last light of sunset. The brushed steel and amber lights on the hull reappear in the navigation, controls and archive totals.\n\nThe archive uses the same geometric lettering at a smaller scale. Short labels, aligned figures and fine rules help readers compare accounts and follow a claim to its source.",
     "keyCharacteristics": [
-      "Silver lettering on graphite panels",
+      "Ivory lettering on blue steel panels",
       "Amber controls and cool blue links",
       "Direct labels beside chart marks"
     ],
