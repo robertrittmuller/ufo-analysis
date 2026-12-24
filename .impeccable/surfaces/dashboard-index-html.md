@@ -11,14 +11,14 @@ Operate mode. The overview lets readers scan the release, explore geography and 
 
 ## Direction contract
 
-THESIS — Open the archive like a 1970s illustrated science museum guide. The landscape establishes scale and the first row of figures belongs to the working dashboard.
+THESIS — Show a 1970s field team investigating a landing at dusk. The landscape establishes scale and the first row of figures belongs to the working dashboard.
 
-OWN-WORLD — Warm paper, petrol ink, safety orange, geometric lettering and precise hairlines. Give every chart the same direct labels and controls.
+OWN-WORLD — Brushed steel, silver lettering, amber lights, geometric lettering and precise hairlines. Give every chart the same direct labels and controls.
 
 STORY — Start with the illustrated premise, browse a report, or follow a year or place through to the file that supports it.
 
-FIRST VIEWPORT — The original aperture and author name sit beside the dashboard identity. A large left-aligned title and two actions share a panorama with a hovering machine. Live totals span the width above an interactive map and timeline.
+FIRST VIEWPORT — The original aperture and author name sit beside the dashboard identity. A large left-aligned title and two actions share a panorama with a landed craft and three approaching investigators. Live totals span the width above an interactive map and timeline.
 
 FORM — seed:3142096ad9b915ce. The archive slides over a slower landscape as the reader scrolls. The masthead stays usable with or without motion.
 
-RISK — Keep the vessel, figure and file actions visible on narrow screens. Let long-form analysis breathe without shrinking charts or obscuring anchors.
+RISK — Keep the landing ramp, investigators and file actions visible on narrow screens. Let long-form analysis breathe without shrinking charts or obscuring anchors.

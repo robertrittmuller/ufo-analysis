@@ -78,8 +78,8 @@
         <div class="report-source">${esc(label("media", M.media_type))}${M.agency ? ` · ${esc(M.agency)}` : ""}</div>
         <p class="pub">Published as: ${esc(M.title || R.filename)} · released ${esc(dateLabel(R.release) || M.release_date || "—")}${M.upstream_status === "removed" ? ' · <b style="color:var(--warn)">no longer listed upstream</b>' : ""}</p>
         <div class="chips">${badge("disposition", A.disposition)}${S.record_kind ? `<span class="chip">${esc(cap(S.record_kind))}</span>` : ""}${(S.themes || []).map((t) => `<a class="chip" href="#/reports?theme=${encodeURIComponent(t)}">${esc(t)}</a>`).join("")}</div>
-        <div class="actions">${M.original_source_url ? `<a class="btn primary" href="${esc(M.original_source_url)}" target="_blank" rel="noopener">Open original file ↗</a>` : ""}
-          ${M.dvids_video_url ? `<a class="btn" href="${esc(M.dvids_video_url)}" target="_blank" rel="noopener">Publisher video page ↗</a>` : ""}
+        <div class="actions">${M.original_source_url ? `<a class="btn primary" href="${esc(M.original_source_url)}" target="_blank" rel="noopener">Open original file ${icon("external")}</a>` : ""}
+          ${M.dvids_video_url ? `<a class="btn" href="${esc(M.dvids_video_url)}" target="_blank" rel="noopener">Publisher video page ${icon("external")}</a>` : ""}
           <a class="btn" href="/files/${encodeURIComponent(R.id)}/">Shareable page</a><button class="btn" id="cite">Copy citation</button><button class="btn" id="dl">Download report JSON</button><button class="btn" id="print">Print</button></div></header>
       ${problems.length ? `<div class="warnbox"><b>This report has known gaps.</b><ul class="tight">${problems.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>` : ""}
 
@@ -188,7 +188,7 @@
       current = p.n; drawList();
       let body = esc(p.text || "[no text on this page]");
       if (term) body = body.replace(new RegExp("(" + escapeRe(esc(term)) + ")", "gi"), "<mark>$1</mark>");
-      const src = M.original_source_url && M.media_type === "pdf" ? `<a href="${esc(M.original_source_url)}#page=${p.n}" target="_blank" rel="noopener">Open this page in the original ↗</a>` : "";
+      const src = M.original_source_url && M.media_type === "pdf" ? `<a href="${esc(M.original_source_url)}#page=${p.n}" target="_blank" rel="noopener">Open this page in the original ${icon("external")}</a>` : "";
       textEl.innerHTML = `<div class="resultbar" style="margin:0"><span><b>${esc(p.label)}</b> · ${esc(METHOD[p.method] || p.method)}${p.provider && p.method === "llm_ocr" ? ` (${esc(p.provider)})` : ""}${p.legibility ? ` · legibility ${esc(p.legibility)}` : ""}${p.redactions ? ` · ${p.redactions} redaction${p.redactions === 1 ? "" : "s"}` : ""}${p.handwriting ? " · handwriting" : ""}${p.flags.length ? ` · <span style="color:var(--warn)">${esc(p.flags.join(", ").replace(/_/g, " "))}</span>` : ""}</span><span>${src}</span></div><pre>${body}</pre>`;
       const on = $("button.on", listEl); if (on) on.scrollIntoView({ block: "nearest" });
       if (scroll) $("#sec-text", main).scrollIntoView();

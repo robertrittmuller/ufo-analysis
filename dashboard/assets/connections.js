@@ -82,7 +82,8 @@
     const stage = $("#stage"), canvas = $("canvas", stage), ctx = canvas.getContext("2d"), side = $("#side");
     const css = getComputedStyle(document.documentElement);
     const color = Object.fromEntries(ORDER.map((f) => [f, css.getPropertyValue(COLOR_VAR[f]).trim()]));
-    const INK = css.getPropertyValue("--surface").trim(), HIGHLIGHT = "#ffad72";
+    const INK = css.getPropertyValue("--ink").trim(), HIGHLIGHT = css.getPropertyValue("--accent").trim();
+    const backdrop = css.getPropertyValue("--night").trim(), labelColor = css.getPropertyValue("--ink-2").trim();
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const R = Math.max(...G.nodes.map((n) => Math.hypot(...n.p))) || 100;
     const FOV = 0.9;
@@ -150,7 +151,7 @@
         ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
         ctx.fillStyle = n.kind === "incident" ? INK : color[n.kind];
         ctx.fill();
-        ctx.lineWidth = n.kind === "incident" ? 1 : 1.5; ctx.strokeStyle = "#1c3031"; ctx.stroke();
+        ctx.lineWidth = n.kind === "incident" ? 1 : 1.5; ctx.strokeStyle = backdrop; ctx.stroke();
         if (n.id === state.sel || n === hover) { ctx.globalAlpha = 1; ctx.lineWidth = 2.5; ctx.strokeStyle = HIGHLIGHT; ctx.beginPath(); ctx.arc(p.x, p.y, r + 2.5, 0, Math.PI * 2); ctx.stroke(); }
       });
       // labels: selected, hovered, and the biggest hubs when nothing is selected
@@ -167,8 +168,8 @@
         const box = [x - w / 2 - 2, y - 12, x + w / 2 + 2, y + 3];
         if (boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) return;
         boxes.push(box);
-        ctx.lineWidth = 3.5; ctx.strokeStyle = "#1c3031"; ctx.strokeText(text, x, y);
-        ctx.fillStyle = n === hover || n === sel ? "#f4efe1" : "#c9c4b6"; ctx.fillText(text, x, y);
+        ctx.lineWidth = 3.5; ctx.strokeStyle = backdrop; ctx.strokeText(text, x, y);
+        ctx.fillStyle = n === hover || n === sel ? INK : labelColor; ctx.fillText(text, x, y);
       });
       dirty = false;
     }

@@ -65,6 +65,7 @@ def _shell(title: str, description: str, url: str, image: str, body: str, json_l
 <meta property="og:url" content="{_e(url)}">
 <meta property="og:image" content="{_e(image)}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#191f26">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/app.css{css_version}">
 <script type="application/ld+json">{ld}</script>
@@ -105,7 +106,7 @@ def _report_page(report: Dict[str, Any], compact: Dict[str, Any], base: str) -> 
     summary = str(synthesis.get("summary") or compact.get("snippet") or "").strip()
     description = _clip(summary, 155) or f"{title_text}: declassified U.S. government UAP record, transcribed and analysed."
     media = compact.get("media") or manifest.get("media_type") or ""
-    image = f"{base}/{compact['thumb']}" if compact.get("thumb") else f"{base}/assets/winter.webp"
+    image = f"{base}/{compact['thumb']}" if compact.get("thumb") else f"{base}/assets/valley.webp"
 
     facts = [
         ("Releasing agency", compact.get("agency")),
@@ -128,7 +129,7 @@ def _report_page(report: Dict[str, Any], compact: Dict[str, Any], base: str) -> 
   <h1>{_e(title_text)}</h1>
   <div class="report-source">{_e(MEDIA.get(media, "Record"))} · source: {_e(compact.get("agency") or "U.S. government")} · released {_e(compact.get("release"))}</div>
   <div class="cta"><a class="btn primary" href="{_e(app_url)}">Open the interactive report</a>
-  {f'<a class="btn" href="{_e(manifest["original_source_url"])}" rel="noopener">Original file ↗</a>' if manifest.get("original_source_url") else ""}</div>
+  {f'<a class="btn" href="{_e(manifest["original_source_url"])}" rel="noopener">Original file <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5H5v14h14v-7M11 13 21 3m-8 0h8v8"/></svg></a>' if manifest.get("original_source_url") else ""}</div>
 </header>"""]
     if summary:
         parts.append(f'<section class="panel prose"><h2>Summary</h2>{"".join(f"<p>{_e(p)}</p>" for p in summary.split(chr(10)) if p.strip())}'
@@ -206,7 +207,7 @@ def _index_page(compacts: List[Dict[str, Any]], base: str) -> str:
 <p class="sub">{len(rows)} documents, images, videos and audio recordings, newest release first. Each page has a summary, the incidents it describes and its transcript.
 For filters and charts, use the <a href="/#/reports">interactive report browser</a>.</p><ul class="tight file-list">{items}</ul></section>"""
     json_ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "description": description, "url": url}
-    return _shell(title, description, url, f"{base}/assets/winter.webp", body, json_ld)
+    return _shell(title, description, url, f"{base}/assets/valley.webp", body, json_ld)
 
 
 def write_pages(site: Path, base: str, prune: bool = True) -> List[str]:

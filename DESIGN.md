@@ -2,30 +2,30 @@
 name: UFO Dashboard
 description: An illustrated guide to declassified US government UFO and UAP records.
 colors:
-  paper: "#f1efe7"
-  surface: "#fbfaf5"
-  surface-2: "#f0efe8"
-  surface-3: "#e5e7df"
-  ink: "#1e302f"
-  ink-2: "#344440"
-  muted: "#53615f"
-  dim: "#606b67"
-  line: "#c8c7ba"
-  hair: "#d9d9cd"
-  axis: "#a4aaa0"
-  accent: "#b44320"
-  accent-soft: "#fae2d2"
-  link: "#17635f"
-  night: "#1c3031"
-  s1: "#457e81"
-  s2: "#d96130"
-  s3: "#899345"
-  s4: "#d79528"
-  s5: "#905568"
-  neutral: "#52666b"
-  good: "#306f4c"
-  warn: "#865500"
-  crit: "#a72d24"
+  base: "#101419"
+  surface: "#1c2229"
+  surface-2: "#252d36"
+  surface-3: "#303b47"
+  ink: "#f5f5f2"
+  ink-2: "#d4dbe1"
+  muted: "#b5c1cb"
+  dim: "#a2b0bf"
+  line: "#515d68"
+  hair: "#38434e"
+  axis: "#758290"
+  accent: "#ffa258"
+  accent-soft: "#493326"
+  link: "#9ecdef"
+  night: "#0c1219"
+  s1: "#89b8db"
+  s2: "#ff8a4c"
+  s3: "#86c7aa"
+  s4: "#f0bd62"
+  s5: "#d48eac"
+  neutral: "#96a1b2"
+  good: "#98deb2"
+  warn: "#ffcb78"
+  crit: "#ff9f99"
 typography:
   display:
     fontFamily: 'Jost, "Avenir Next", sans-serif'
@@ -78,23 +78,23 @@ spacing:
   gutter: "clamp(20px, 5vw, 100px)"
 components:
   button:
-    backgroundColor: "{colors.surface}"
+    backgroundColor: "{colors.surface-3}"
     textColor: "{colors.ink}"
     typography: "{typography.button}"
     rounded: "{rounded.control}"
     padding: "9px 15px"
   button-hover:
-    backgroundColor: "{colors.surface-3}"
+    backgroundColor: "#414b56"
   button-primary:
     backgroundColor: "{colors.accent}"
-    textColor: "#fffaf3"
+    textColor: "#21160f"
     typography: "{typography.button}"
     rounded: "{rounded.control}"
     padding: "9px 15px"
   button-primary-hover:
-    backgroundColor: "#903114"
+    backgroundColor: "#ffb473"
   button-icon:
-    backgroundColor: "{colors.surface}"
+    backgroundColor: "{colors.surface-3}"
     textColor: "{colors.ink}"
     rounded: "{rounded.control}"
     padding: "{spacing.compact}"
@@ -106,7 +106,7 @@ components:
     padding: "6px 8px"
   navigation:
     textColor: "{colors.ink}"
-    backgroundColor: "#f8f6ef"
+    backgroundColor: "#191f26"
     height: "72px"
   chip:
     textColor: "{colors.ink-2}"
@@ -118,50 +118,50 @@ components:
     rounded: "{rounded.card}"
     padding: "{spacing.card}"
   interval:
-    backgroundColor: "{colors.surface-3}"
+    backgroundColor: "{colors.night}"
     rounded: "{rounded.group}"
     padding: "3px"
   interval-pressed:
-    backgroundColor: "{colors.night}"
-    textColor: "{colors.surface}"
+    backgroundColor: "{colors.surface-3}"
+    textColor: "{colors.accent}"
   metric:
-    backgroundColor: "{colors.night}"
-    textColor: "#e0e2d9"
+    backgroundColor: "#2c343e"
+    textColor: "#dde3e9"
 ---
 
 # UFO Dashboard
 
 ## Overview
 
-**Creative North Star** “The illustrated science museum guide”
+**Creative North Star** “A field station at dusk”
 
-Warm paper and geometric lettering recall a 1970s museum guide. The winter panorama sets the scale of the subject. Its slow movement ends where the archive begins.
+Three investigators cross a mountain valley toward a grounded saucer in the last light of sunset. The brushed steel and amber lights on the hull reappear in the navigation, controls and archive totals.
 
-The archive uses the same ink and lettering at a smaller scale. Short labels, aligned figures and fine rules help readers compare accounts and follow a claim to its source.
+The archive uses the same geometric lettering at a smaller scale. Short labels, aligned figures and fine rules help readers compare accounts and follow a claim to its source.
 
 **Key Characteristics**
 
-- Petrol ink on warm paper
-- Orange controls and teal links
+- Silver lettering on graphite panels
+- Amber controls and cool blue links
 - Direct labels beside chart marks
 
 ## Colors
 
 ### Primary
 
-Burnt orange marks actions, focus and the current section. Peach highlights selected rows and pages.
+Amber marks actions, focus and the current section. Deep copper highlights selected rows and pages.
 
 ### Secondary
 
-Teal leads to linked records. Deep petrol grounds the totals, network and tooltips.
+Cool blue leads to linked records. Midnight blue sets off the map, network and tooltips.
 
 ### Tertiary
 
-The five series use blue-green, orange, olive, ochre and plum. Each view names its categories. Green, amber and red distinguish verified, approximate and unverified quotations.
+The five series use steel blue, orange, mint, gold and rose. Each view names its categories. Green, amber and red distinguish verified, approximate and unverified quotations.
 
 ### Neutral
 
-Ivory panels sit on warm paper. Use dark ink for titles, softer ink for summaries and muted grey-green for metadata. Hairlines divide rows. Stronger lines frame controls.
+Gunmetal panels sit on graphite. Use off-white for titles, silver for summaries and blue-grey for metadata. Hairlines divide rows. Stronger lines frame controls.
 
 **The source rule.** Pair the record and the machine assessment with explicit headings and separate top borders, slate for the record and orange for the assessment.
 
@@ -175,25 +175,25 @@ Jost sets the opening title, page headings, section titles and totals. Report ti
 
 Center the working area within 1580px. Let the illustration and totals span the viewport. Report cards fill columns as narrow as 360px and shrink to fit smaller screens. Keep report paragraphs within 80ch.
 
-Stack the narrative and network layouts at 1000px, the map and timeline at 980px and the report contents and reader at 860px. At 700px, use the portrait illustration, arrange totals in rows of three and two, and show incidents as labelled rows.
+Stack the narrative and network layouts at 1000px, the map and timeline at 980px and the report contents and reader at 860px. Switch from the wide panorama to the tablet illustration at 1100px. At 700px, use the portrait illustration, arrange totals in rows of three and two, and show incidents as labelled rows.
 
 ## Elevation & Depth
 
-**The overlay rule.** Keep cards and panels flat. Reserve soft shadows for the open menu and tooltips.
+**The overlay rule.** Use brushed metal on navigation and totals. Keep reading surfaces smooth. Use shadows under the illustrated instruments, open menu and tooltips.
 
 The landscape shifts down by 32% of scroll distance while visible. Reduced motion disables that shift, hover transforms, transitions and automatic network rotation.
 
 ## Shapes
 
-Use small rounded corners for fields and buttons, wider curves for panels and cards. Draw icons with round stroke ends. Use square legend marks for categories and circles for places.
+Use small rounded corners for fields and buttons, wider curves for panels and cards. Illustrate archive totals with a metal folder, radar, clipboard, cassette and trays. Give small control icons square stroke ends, bevelled corners and amber details. Use square legend marks for categories and circles for places.
 
 ## Components
 
-- **Navigation** pairs the publisher’s aperture with the dashboard name. A thin orange line marks the current section. At 1080px the sections move into a menu with peach selection.
-- **Buttons** darken on primary hover. Secondary buttons gain a darker outline and pale grey-green fill. Keyboard focus uses an orange outline (3px) with a matching offset.
+- **Navigation** pairs the publisher’s aperture with the dashboard name. A thin orange line marks the current section. At 1080px the sections move into a menu with a copper highlight.
+- **Buttons** brighten on hover. Primary buttons have dark lettering on orange. Secondary buttons have light lettering on steel. Keyboard focus uses an orange outline (3px) with a matching offset.
 - **Filters** place a visible label above each field. Focus brings the outline closer (2px stroke, 1px offset). At 700px fields use 16px text.
 - **Report cards** group metadata, title, excerpt and chips in a single link. Hover changes the border to orange. Outlined chips describe metadata. Tinted chips highlight research value.
-- **Charts** keep controls beside their heading. The active time interval uses light type on petrol. The map uses hollow circles for coarse locations.
+- **Charts** keep controls beside their heading. The active time interval uses amber type on steel. The map uses hollow circles for coarse locations.
 
 ## Do's and Don'ts
 

@@ -333,24 +333,21 @@ async function drawMap(host, incidents) {
 }
 
 /* ---------- overview ---------- */
-// Shared 24-unit line drawings for the archive and chart controls.
+// Stencilled controls use the same orange reference marks as the instruments.
 const icons = {
-  filters: '<path d="M2 7h4m4 0h12M2 17h12m4 0h4"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="17" r="2"/>',
-  pause: '<path d="M8 5v14M16 5v14" stroke-width="3"/>',
-  play: '<path d="m7 4 12 8-12 8z"/>',
-  arrow: '<path d="M3 12h17m-7-7 7 7-7 7"/>',
-  radar: '<circle cx="12" cy="12" r="10"/><path d="M17.7 10a6 6 0 1 1-3.7-3.7M12 12l7-7"/><circle cx="12" cy="12" r="1"/>',
-  folder: '<path d="M2 6a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20"/>',
-  pages: '<path d="M6 2h9l4 4v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM14 2v5h5M8 11h7m-7 4h7m-7 3h4"/>',
-  audio: '<path d="M2 10v4m4-9v14M10 2v20m4-15v10m4-13v16m4-10v4"/>',
-  layers: '<path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
-  globe: '<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/>',
-  chart: '<path d="M2 20h20M5 16v-5m5 5V4m5 12V8m5 8v-3"/>',
-  expand: '<path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>',
+  filters: '<path d="M2 7h4m5 0h11M2 17h11m5 0h4"/><path class="signal" d="M6 4h5v6H6zM13 14h5v6h-5z"/>',
+  pause: '<path d="M7 5v14M17 5v14" stroke-width="4"/>',
+  play: '<path d="M6 4v16l13-8z" fill="currentColor"/>',
+  arrow: '<path d="M2 12h2m3 0h14m-7-7 7 7-7 7"/>',
+  external: '<path d="M12 5H5v14h14v-7M11 13 21 3m-8 0h8v8"/>',
+  radar: '<circle cx="12" cy="12" r="10"/><path stroke-width="1.2" d="M18 12a6 6 0 1 1-6-6M12 2v2m10 8h-2M12 22v-2M2 12h2"/><path class="signal" d="m12 12 7-7M8 14h2"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path class="signal" d="M2 16 22 8"/><circle cx="18" cy="9.6" r="1" class="signal"/>',
+  chart: '<path d="M2 18h4V9h4v6h4V4h4v14h4"/><path class="signal" d="M2 21h20M2 5h4"/>',
+  expand: '<path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path class="signal" d="M10 12h4"/>',
   close: '<path d="m5 5 14 14M19 5 5 19"/>',
-  plus: '<path d="M5 12h14M12 5v14"/>',
-  minus: '<path d="M5 12h14"/>',
-  reset: '<path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/>',
+  plus: '<path d="M4 12h16M12 4v16"/>',
+  minus: '<path d="M4 12h16"/>',
+  reset: '<path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/><path class="signal" d="M11 13h3"/>',
 };
 const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${icons[name]}</svg>`;
 
@@ -412,15 +409,16 @@ function viewOverview(main) {
   const metrics = [
     ["folder", s.reports, "Source files", "#/reports"],
     ["radar", incidents.length, "Distinct incidents", "#/incidents?unique=1"],
-    ["pages", s.pages, "Pages analysed", "#/search"],
-    ["audio", s.media_minutes, "Minutes of media", "#/reports?media=recordings"],
-    ["layers", ix.releases.length, "Releases", "#/reports?sort=release"],
+    ["clipboard", s.pages, "Pages analysed", "#/search"],
+    ["cassette", s.media_minutes, "Minutes of media", "#/reports?media=recordings"],
+    ["trays", ix.releases.length, "Releases", "#/reports?sort=release"],
   ];
   main.innerHTML = `
   <section class="hero" aria-labelledby="archive-title">
     <picture>
-      <source media="(max-width: 700px)" srcset="assets/winter-portrait.webp">
-      <img src="assets/winter.webp" alt="" fetchpriority="high">
+      <source media="(max-width: 700px)" srcset="assets/valley-portrait.webp">
+      <source media="(max-width: 1100px)" srcset="assets/valley-tablet.webp">
+      <img src="assets/valley.webp" alt="" fetchpriority="high">
     </picture>
     <div class="hero-copy">
       <h1 id="archive-title">Declassified<br>UFO Files</h1>
@@ -432,7 +430,7 @@ function viewOverview(main) {
     </div>
   </section>
   <div class="metrics" aria-label="Archive totals">
-    ${metrics.map(([symbol, value, text, href]) => `<a class="metric" href="${href}">${icon(symbol)}<span><b>${fmt(value)}</b>${text}</span></a>`).join("")}
+    ${metrics.map(([symbol, value, text, href]) => `<a class="metric" href="${href}"><i class="instrument ${symbol}" aria-hidden="true"></i><span><b>${fmt(value)}</b>${text}</span></a>`).join("")}
   </div>
   ${ix.partial ? `<div class="warnbox"><b>Partial build.</b> This site was built from a subset of the corpus.</div>` : ""}
   ${ix.pending.length ? `<div class="warnbox"><b>${ix.pending.length} source file${ix.pending.length === 1 ? " is" : "s are"} not analysed yet</b> and ${ix.pending.length === 1 ? "is" : "are"} missing from the figures below. <a href="#/about">See data quality</a>.</div>` : ""}
