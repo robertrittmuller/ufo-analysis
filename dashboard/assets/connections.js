@@ -55,14 +55,14 @@
     <p class="muted" style="margin:6px 0 16px;max-width:860px">${fmt(st.incidents)} incidents are connected to at least one other by an explicit factor, forming ${fmt(st.clusters)} clusters of related events.
       Every link states why it exists. Larger coloured nodes are hubs: a person named in several accounts, or a mission the observations were made from.</p>
     <form class="filters" id="f" autocomplete="off">
-      <label>Find an incident, person or mission<input type="search" name="q" value="${esc(state.q)}" placeholder="e.g. Arnold, Gemini 5, Washington"></label>
+      <label>Find an incident, person or mission<input type="search" name="q" value="${esc(state.q)}" placeholder="e.g. Arnold, Gemini 5"></label>
       ${selectHtml("min", "Show groups of", [["2", "2 or more"], ["3", "3 or more"], ["10", "10 or more"]], state.min).replace('<option value="">All</option>', "")}
       <fieldset class="factors"><legend>Linked by</legend>${ORDER.map((f) => `<label class="ftog" title="${esc(G.factors[f].detail)}"><input type="checkbox" name="factor" value="${f}"${state.off.has(f) ? "" : " checked"}><i style="background:var(${COLOR_VAR[f]})"></i>${esc(G.factors[f].label)} <span class="muted">${fmt(st.by_factor[f] || 0)}</span></label>`).join("")}</fieldset>
     </form>
     <div class="netgrid">
       <section class="panel netpanel">
         <div class="net3d" id="stage"><canvas role="img" aria-label="Rotatable 3D network of ${fmt(st.incidents)} connected incidents and ${fmt(st.hubs)} people and missions. The cluster table below lists the same groups."></canvas>
-          <div class="mapctl"><button class="btn small" data-z="1.4" aria-label="Zoom in">+</button><button class="btn small" data-z="0.7" aria-label="Zoom out">−</button><button class="btn small" data-z="0" aria-label="Show everything">⟲</button><button class="btn small" id="spin" aria-pressed="true" aria-label="Pause rotation">❚❚</button></div>
+          <div class="mapctl"><button class="btn small" data-z="1.4" aria-label="Zoom in">${icon("plus")}</button><button class="btn small" data-z="0.7" aria-label="Zoom out">${icon("minus")}</button><button class="btn small" data-z="0" aria-label="Show everything">${icon("reset")}</button><button class="btn small" id="spin" aria-pressed="true" aria-label="Pause rotation">${icon("pause")}</button></div>
         </div>
         <p class="muted small" style="margin:8px 0 0">Drag to rotate, Shift + drag to pan, Ctrl/⌘ + scroll or the buttons to zoom. Select a node to see its connections.</p>
       </section>
@@ -82,7 +82,7 @@
     const stage = $("#stage"), canvas = $("canvas", stage), ctx = canvas.getContext("2d"), side = $("#side");
     const css = getComputedStyle(document.documentElement);
     const color = Object.fromEntries(ORDER.map((f) => [f, css.getPropertyValue(COLOR_VAR[f]).trim()]));
-    const INK = css.getPropertyValue("--ink-2").trim() || "#c9c4b6", GOLD = css.getPropertyValue("--gold").trim() || "#d6a84f";
+    const INK = css.getPropertyValue("--surface").trim(), HIGHLIGHT = "#ffad72";
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const R = Math.max(...G.nodes.map((n) => Math.hypot(...n.p))) || 100;
     const FOV = 0.9;
@@ -150,8 +150,8 @@
         ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
         ctx.fillStyle = n.kind === "incident" ? INK : color[n.kind];
         ctx.fill();
-        ctx.lineWidth = n.kind === "incident" ? 1 : 1.5; ctx.strokeStyle = "#0a0e15"; ctx.stroke();
-        if (n.id === state.sel || n === hover) { ctx.globalAlpha = 1; ctx.lineWidth = 2.5; ctx.strokeStyle = GOLD; ctx.beginPath(); ctx.arc(p.x, p.y, r + 2.5, 0, Math.PI * 2); ctx.stroke(); }
+        ctx.lineWidth = n.kind === "incident" ? 1 : 1.5; ctx.strokeStyle = "#1c3031"; ctx.stroke();
+        if (n.id === state.sel || n === hover) { ctx.globalAlpha = 1; ctx.lineWidth = 2.5; ctx.strokeStyle = HIGHLIGHT; ctx.beginPath(); ctx.arc(p.x, p.y, r + 2.5, 0, Math.PI * 2); ctx.stroke(); }
       });
       // labels: selected, hovered, and the biggest hubs when nothing is selected
       ctx.globalAlpha = 1; ctx.font = "12px " + (css.getPropertyValue("--sans") || "sans-serif"); ctx.textAlign = "center";
@@ -167,7 +167,7 @@
         const box = [x - w / 2 - 2, y - 12, x + w / 2 + 2, y + 3];
         if (boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) return;
         boxes.push(box);
-        ctx.lineWidth = 3.5; ctx.strokeStyle = "#0a0e15"; ctx.strokeText(text, x, y);
+        ctx.lineWidth = 3.5; ctx.strokeStyle = "#1c3031"; ctx.strokeText(text, x, y);
         ctx.fillStyle = n === hover || n === sel ? "#f4efe1" : "#c9c4b6"; ctx.fillText(text, x, y);
       });
       dirty = false;
@@ -190,7 +190,7 @@
       if (reduce) { cam.target = to.target; cam.dist = to.dist; dirty = true; return; }
       fly = { t0: performance.now(), from: { target: cam.target.slice(), dist: cam.dist }, to };
     }
-    function setSpin(on) { spin = on; const b = $("#spin"); b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "❚❚" : "▶"; b.setAttribute("aria-label", on ? "Pause rotation" : "Rotate"); }
+    function setSpin(on) { spin = on; const b = $("#spin"); b.setAttribute("aria-pressed", String(on)); b.innerHTML = icon(on ? "pause" : "play"); b.setAttribute("aria-label", on ? "Pause rotation" : "Rotate"); }
 
     // pointer: rotate / pan / pinch, click to select
     let drag = null; const pointers = new Map();
@@ -295,7 +295,7 @@
       if (sel.startsWith("cluster:") && G.clusterById.get(sel.slice(8))) {
         const c = G.clusterById.get(sel.slice(8));
         const incs = c.nodes.map((n) => n).sort((a, b) => (a.inc.date || "9").localeCompare(b.inc.date || "9"));
-        side.innerHTML = `<div class="eyebrow">Cluster · ${c.nodes.length} incidents in ${c.files} file${c.files === 1 ? "" : "s"}</div><h3>${esc(c.lead.place || c.lead.title || "Cluster")}</h3>
+        side.innerHTML = `<h3>${esc(c.lead.place || c.lead.title || "Cluster")}</h3><p class="small muted">Cluster · ${c.nodes.length} incidents in ${c.files} file${c.files === 1 ? "" : "s"}</p>
           <p class="small muted" style="margin:6px 0 10px">${esc(span(c.first, c.last))}</p>
           <div class="fchips">${ORDER.filter((x) => c.factors[x]).map((x) => chip(x, c.factors[x])).join("")}</div>
           <ul class="netlist">${incs.map((n) => `<li><a href="#" data-sel="${esc(n.id)}" class="fl">${esc(n.inc.title)}</a><span class="small muted">${esc(dateLabel(n.inc.date) || n.inc.date_text || "Undated")} · ${esc(fileOf(n.inc).title)}</span></li>`).join("")}</ul>`;
@@ -304,21 +304,21 @@
         const rows = n.links.slice().sort((a, b) => ORDER.indexOf(a.main) - ORDER.indexOf(b.main)).map((l) => connectionRow(l, n)).filter(Boolean);
         if (n.inc) {
           const i = n.inc, r = fileOf(i), c = n.cluster && G.clusterById.get(n.cluster);
-          side.innerHTML = `<div class="eyebrow">Incident · ${rows.length} connection${rows.length === 1 ? "" : "s"}</div><h3>${esc(i.title)}</h3>
+          side.innerHTML = `<h3>${esc(i.title)}</h3><p class="small muted">Incident · ${rows.length} connection${rows.length === 1 ? "" : "s"}</p>
             <dl class="kv small" style="margin-top:10px"><dt>Date</dt><dd>${esc(dateLabel(i.date) || i.date_text || "Undated")}</dd><dt>Place</dt><dd>${esc(i.place || "—")}</dd>
             <dt>Status in record</dt><dd>${badge("status", i.status)}</dd><dt>File</dt><dd><a href="#/report/${encodeURIComponent(i.report)}?incident=${encodeURIComponent(i.id)}">${esc(r.title)}</a></dd>
             ${c ? `<dt>Cluster</dt><dd><a href="#" data-sel="cluster:${esc(c.id)}">${c.nodes.length} related incidents</a></dd>` : ""}</dl>
             <ul class="netlist">${rows.join("") || `<li class="muted small">No connections under the selected factors.</li>`}</ul>`;
         } else {
-          side.innerHTML = `<div class="eyebrow">${esc(HUB_KIND[n.kind])} · ${rows.length} accounts</div><h3>${esc(n.title)}</h3>
+          side.innerHTML = `<h3>${esc(n.title)}</h3><p class="small muted">${esc(HUB_KIND[n.kind])} · ${rows.length} accounts</p>
             <p class="small muted" style="margin:6px 0 0">${n.kind === "person" ? "Named in each of these accounts. The same name can belong to different people; check the records." : "Each of these observations was made from this mission or vessel."}</p>
             <ul class="netlist">${rows.join("")}</ul>`;
         }
       } else {
         const top = G.clusters.slice(0, 3);
-        side.innerHTML = `<div class="eyebrow">Select a node or a cluster</div><h3>Why incidents are connected</h3>
+        side.innerHTML = `<h3>Why incidents are connected</h3><p class="small muted">Select a node or a cluster</p>
           <div class="fchips" style="margin-top:10px">${ORDER.map((x) => chip(x, st.by_factor[x] || 0)).join("")}</div>
-          <p class="small muted" style="margin-top:10px">Pale nodes are incidents; coloured nodes are people (amber) and missions (pink). Largest clusters:</p>
+          <p class="small muted" style="margin-top:10px">Pale nodes represent incidents, amber nodes represent people and rose nodes represent missions. The largest clusters appear below.</p>
           <ul class="netlist">${top.map((c) => `<li><a href="#" data-sel="cluster:${esc(c.id)}" class="fl">${esc(c.lead.place || c.lead.title)}</a><span class="small muted">${esc(span(c.first, c.last))} · ${c.nodes.length} incidents in ${c.files} files</span></li>`).join("")}</ul>`;
       }
       $$("[data-sel]", side).forEach((a) => a.addEventListener("click", (ev) => { ev.preventDefault(); select(a.dataset.sel, true); }));

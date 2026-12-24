@@ -26,7 +26,7 @@ const LABELS = {
   precision: { city: "Named place", stated: "Coordinates in the record", estimated: "Estimated position", region: "State centroid", country: "Country centroid", none: "Not mapped" },
 };
 const POSITION = { city: "confirmed", stated: "confirmed", estimated: "estimated", region: "coarse", country: "coarse" };
-// Colour follows the category, never its rank (validated categorical order on the dark surface).
+// Colour follows the category, never its rank.
 const COLORS = {
   disposition: { "explained-in-record": "var(--s3)", "likely-explained": "var(--s1)", "insufficient-information": "var(--s4)", "unexplained-in-record": "var(--s5)", "contains-incidents": "var(--s2)", "not-a-sighting-record": "var(--neutral)" },
   status: { identified: "var(--s3)", "probably-identified": "var(--s1)", "insufficient-information": "var(--s4)", unidentified: "var(--s5)", "not-evaluated": "var(--neutral)" },
@@ -64,6 +64,58 @@ function bindTips(root) {
 }
 
 /* ---------- routing ---------- */
+function setMenu(open) {
+  $(".menu-toggle").setAttribute("aria-expanded", String(open));
+  $(".topbar").classList.toggle("menu-open", open);
+}
+function setupHeader() {
+  const menu = $(".menu-toggle");
+  $(".skip").addEventListener("click", (event) => {
+    event.preventDefault();
+    $("#main").focus();
+  });
+  for (const home of $$(".topbar [href='#/']")) home.addEventListener("click", () => window.scrollTo(0, 0));
+  menu.addEventListener("click", () => {
+    const open = menu.getAttribute("aria-expanded") !== "true";
+    setMenu(open);
+    if (open) $(".nav a").focus();
+  });
+  document.addEventListener("click", (event) => {
+    if (!menu.contains(event.target)) setMenu(false);
+  });
+  $(".topbar").addEventListener("focusout", (event) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setMenu(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+      setMenu(false);
+      menu.focus();
+    }
+    if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey ||
+        event.target.matches("input, textarea, select, [contenteditable]") || $("dialog[open]")) return;
+    event.preventDefault();
+    if (parseHash().parts[0] === "search") $("#f input")?.focus();
+    else location.hash = "#/search";
+  });
+  // The illustration lags behind the page. Never translate interactive content.
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  let frame;
+  function paint() {
+    frame = null;
+    const hero = $(".hero");
+    const nav = $(".overview-nav");
+    if (nav) nav.classList.toggle("visible", $(".metrics").getBoundingClientRect().bottom <= $(".topbar").offsetHeight + nav.offsetHeight);
+    if (hero && scrollY <= hero.offsetHeight) {
+      hero.style.setProperty("--drift", reduce.matches ? "0px" : Math.max(0, scrollY * 0.32) + "px");
+    }
+    const distance = document.documentElement.scrollHeight - innerHeight;
+    $(".scroll-progress").style.transform = `scaleX(${distance > 0 ? Math.max(0, Math.min(scrollY / distance, 1)) : 0})`;
+  }
+  const update = () => { frame ??= requestAnimationFrame(paint); };
+  window.addEventListener("scroll", update, { passive: true });
+  reduce.addEventListener("change", update);
+  new ResizeObserver(update).observe(document.body);
+}
 function parseHash() {
   const raw = location.hash.replace(/^#\/?/, "");
   const [path, query = ""] = raw.split("?");
@@ -77,85 +129,100 @@ function setQuery(view, state) {
 }
 function route() {
   tip.hide();
+  if (tip.el.closest("dialog")) document.body.append(tip.el);
+  setMenu(false);
+  App.overviewObserver?.disconnect();
+  App.overviewObserver = null;
   const { parts, params } = parseHash();
   const view = parts[0] || "overview";
-  $$(".nav a").forEach((a) => a.classList.toggle("on", a.dataset.nav === (view === "report" ? "reports" : view === "events" ? "connections" : view)));
+  const current = view === "report" ? "reports" : view === "events" ? "connections" : view;
+  $$("[data-nav]").forEach((a) => {
+    if (a.dataset.nav === current) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
   const main = $("#main");
+  main.dataset.view = view;
   const views = { overview: viewOverview, reports: viewReports, incidents: viewIncidents, connections: window.viewConnections, events: window.viewConnections, entities: viewEntities, search: viewSearch, about: viewAbout };
   if (view === "report") return window.viewReport(main, parts[1], params);
   (views[view] || viewOverview)(main, params);
   const names = { events: "Connections", about: "Methods", entities: "People and organizations", search: "Full-text search" };
   document.title = view === "overview" ? SITE_TITLE : `${names[view] || cap(view)} | ${SITE_NAME}`;
-  if (!params.toString()) window.scrollTo(0, 0);
+  window.scrollTo(0, 0);
+  if (view === "search") $("#f input").focus({ preventScroll: true });
 }
 
 /* ---------- charts ---------- */
-// Horizontal bars: one series, value-sorted, direct value labels; each row is a link target.
+// Rows use the available width at every breakpoint. The track and label form one target.
 function barChart(rows, opts = {}) {
-  if (!rows.length) return `<p class="muted small">No data.</p>`;
-  const W = 520, rowH = 26, labelW = opts.labelW || 190, valW = 48;
+  if (!rows.length) return '<p class="muted small">No data.</p>';
   const max = Math.max(...rows.map((r) => r.value), 1);
-  const plot = W - labelW - valW;
-  const body = rows.map((r, i) => {
-    const y = i * rowH, w = Math.max(2, (r.value / max) * plot);
-    const tipHtml = `<b>${esc(r.label)}</b>${fmt(r.value)} ${esc(opts.unit || "")}${r.note ? `<div class="muted">${esc(r.note)}</div>` : ""}`;
-    return `<g class="row" ${r.href ? `data-href="${esc(r.href)}" tabindex="0" role="link"` : ""} data-tip="${esc(tipHtml)}" aria-label="${esc(r.label)}: ${r.value}">
-      <rect class="hit" x="0" y="${y}" width="${W}" height="${rowH}"></rect>
-      <text class="lbl" x="${labelW - 8}" y="${y + 17}" text-anchor="end">${esc(r.label.length > 30 ? r.label.slice(0, 29) + "…" : r.label)}</text>
-      <path class="mark" fill="${r.color || "var(--s1)"}" d="M${labelW},${y + 6} h${Math.max(0, w - 4)} a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-${Math.max(0, w - 4)} z"></path>
-      <text class="val" x="${labelW + w + 6}" y="${y + 17}">${fmt(r.value)}</text></g>`;
-  }).join("");
-  return `<div class="chart"><svg viewBox="0 0 ${W} ${rows.length * rowH}" role="img" aria-label="${esc(opts.title || "Bar chart")}"><line class="axisl" x1="${labelW}" x2="${labelW}" y1="0" y2="${rows.length * rowH}"></line>${body}</svg></div>`;
+  return `<div class="bars">${rows.map((r) => {
+    const tag = r.href ? "a" : "div";
+    return `<${tag} class="bar"${r.href ? ` href="${esc(r.href)}"` : ""}>
+      <span>${esc(r.label)}</span><span class="track"><i style="width:${r.value * 100 / max}%;background:${r.color || "var(--s1)"}"></i></span>
+      <b>${fmt(r.value)}<span class="sr-only"> ${esc(opts.unit)}</span></b>
+    </${tag}>`;
+  }).join("")}</div>`;
 }
-// Stacked columns by year; series keep fixed colours; legend above; per-column tooltip.
-function timeline(incidents) {
+
+const timelineSeries = ["identified", "probably-identified", "insufficient-information", "unidentified", "not-evaluated"];
+function timeline(incidents, interval, width) {
   const years = incidents.filter((i) => i.year).map((i) => i.year);
-  if (!years.length) return `<p class="muted small">No dated incidents.</p>`;
-  const series = ["identified", "probably-identified", "insufficient-information", "unidentified", "not-evaluated"];
-  // A few early outliers (e.g. one 1800 account) would stretch the axis across decades of empty years:
-  // start where the record becomes continuous (no gap over MAX_GAP years) and fold anything earlier into one "before" column.
-  const MAX_GAP = 10, distinct = [...new Set(years)].sort((a, b) => a - b);
-  let start = distinct[distinct.length - 1];
-  for (let k = distinct.length - 1; k > 0 && distinct[k] - distinct[k - 1] <= MAX_GAP; k--) start = distinct[k - 1];
-  const early = distinct[0] < start;
-  const lo = early ? start - 1 : start, hi = Math.max(...years);
+  if (!years.length) return '<p class="muted small">No dated incidents.</p>';
+  // Fold sparse early years into a single column in the annual view.
+  const distinct = [...new Set(years)].sort((a, b) => a - b);
+  let start = distinct.at(-1);
+  for (let k = distinct.length - 1; k > 0 && distinct[k] - distinct[k - 1] <= 10; k--) start = distinct[k - 1];
+  const early = interval === 1 && distinct[0] < start;
+  const bucket = (year) => Math.floor(year / interval) * interval;
+  const lo = early ? start - 1 : bucket(distinct[0]), hi = bucket(distinct.at(-1));
   const counts = new Map();
-  incidents.forEach((i) => { if (!i.year) return; const yr = Math.max(i.year, lo); const c = counts.get(yr) || {}; c[i.status] = (c[i.status] || 0) + 1; counts.set(yr, c); });
-  const span = hi - lo + 1, W = 1100, H = 230, padL = 36, padB = 24, padT = 8;
-  const slot = (W - padL) / span, bw = Math.max(2, Math.min(24, slot - 2));
-  const max = Math.max(...Array.from(counts.values()).map((c) => Object.values(c).reduce((a, b) => a + b, 0)));
-  const ticks = niceTicks(max);
-  const sy = (v) => H - padB - (v / ticks[ticks.length - 1]) * (H - padB - padT);
-  let out = ticks.map((t) => `<line class="gridl" x1="${padL}" x2="${W}" y1="${sy(t)}" y2="${sy(t)}"></line><text x="${padL - 6}" y="${sy(t) + 4}" text-anchor="end">${t}</text>`).join("");
-  const step = span > 60 ? 10 : span > 25 ? 5 : 1;
-  for (let y = lo; y <= hi; y++) {
-    const x = padL + (y - lo) * slot + (slot - bw) / 2;
-    const before = early && y === lo;
-    if (before) out += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">&lt;${start}</text>`;
-    else if (y % step === 0 && !(early && y - lo < 3)) out += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${y}</text>`;
-    const c = counts.get(y);
-    if (!c) continue;
-    let acc = 0;
-    const total = Object.values(c).reduce((a, b) => a + b, 0);
-    const lines = series.filter((s) => c[s]).map((s) => `${esc(label("status", s))}: ${c[s]}`).join("<br>");
-    let marks = "";
-    series.forEach((s) => {
-      if (!c[s]) return;
-      const y1 = sy(acc + c[s]), y0 = sy(acc);
-      marks += `<rect fill="${COLORS.status[s]}" x="${x}" y="${y1}" width="${bw}" height="${Math.max(1, y0 - y1 - (acc ? 1.5 : 0))}" rx="${acc + c[s] === total ? 2 : 0}"></rect>`;
-      acc += c[s];
-    });
-    out += `<g class="row" data-href="${before ? `#/incidents?to=${start - 1}&unique=1` : `#/incidents?from=${y}&to=${y}&unique=1`}" tabindex="0" role="link" aria-label="${before ? `Before ${start}` : y}: ${total} incident${total === 1 ? "" : "s"}" data-tip="${esc(`<b>${before ? `Before ${start}` : y}</b>${total} incident${total === 1 ? "" : "s"}<div class="muted">${lines}</div>`)}">
-      <rect class="hit" x="${padL + (y - lo) * slot}" y="${padT}" width="${slot}" height="${H - padB - padT}"></rect><g class="mark">${marks}</g></g>`;
+  for (const i of incidents) {
+    if (!i.year) continue;
+    const yr = Math.max(bucket(i.year), lo);
+    if (!counts.has(yr)) counts.set(yr, {});
+    const group = counts.get(yr);
+    group[i.status] = (group[i.status] || 0) + 1;
   }
-  out += `<line class="axisl" x1="${padL}" x2="${W}" y1="${H - padB}" y2="${H - padB}"></line>`;
-  const legend = `<div class="legend">${series.map((s) => `<span><i style="background:${COLORS.status[s]}"></i>${esc(label("status", s))}</span>`).join("")}</div>`;
-  return `${legend}<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Incidents per year by status in the record">${out}</svg></div>`;
+  const span = 1 + (hi - lo) / interval;
+  const W = Math.max(240, width), H = Math.round(Math.max(210, Math.min(W * 0.49, 395)));
+  const left = 38, bottom = H - 28, top = 12;
+  const slot = (W - left - 10) / span, bw = Math.max(1, Math.min(36, slot * 0.76));
+  const total = (group) => Object.values(group).reduce((a, b) => a + b, 0);
+  const ticks = niceTicks(Math.max(...Array.from(counts.values(), total)));
+  const sy = (v) => bottom - (v / ticks.at(-1)) * (bottom - top);
+  let out = ticks.map((t) => `<line class="gridl" x1="${left}" x2="${W}" y1="${sy(t)}" y2="${sy(t)}"></line><text x="${left - 8}" y="${sy(t) + 4}" text-anchor="end">${fmt(t)}</text>`).join("");
+  const step = [1, 5, 10, 20, 25, 50, 100].find((n) => n >= interval && n * slot / interval >= 48) || 100;
+  let lastLabel = -Infinity;
+  for (let y = lo; y <= hi; y += interval) {
+    const x = left + (y - lo) / interval * slot;
+    const before = early && y === lo;
+    const name = before ? `Before ${start}` : interval === 10 ? `${y}s` : y;
+    if ((before || y % step === 0) && x - lastLabel > 38 && x + slot / 2 < W - 14) {
+      out += `<text x="${x + slot / 2}" y="${H - 7}" text-anchor="middle">${before ? "&lt;" + start : y}</text>`;
+      lastLabel = x;
+    }
+    const group = counts.get(y);
+    if (!group) continue;
+    const href = before ? `to=${start - 1}` : `from=${y}&to=${y + interval - 1}`;
+    const summary = `${fmt(total(group))} incident${total(group) === 1 ? "" : "s"}`;
+    const lines = timelineSeries.filter((s) => group[s]).map((s) => `${esc(label("status", s))}: ${fmt(group[s])}`).join("<br>");
+    const tip = `<b>${name} · ${summary}</b>${lines}`;
+    let acc = 0;
+    const marks = timelineSeries.filter((s) => group[s]).map((s) => {
+      const base = sy(acc);
+      acc += group[s];
+      return `<rect fill="${COLORS.status[s]}" x="${x + (slot - bw) / 2}" y="${sy(acc)}" width="${bw}" height="${Math.max(1, base - sy(acc))}"></rect>`;
+    }).join("");
+    out += `<a class="row" href="#/incidents?${esc(href)}&amp;unique=1" aria-label="${name}, ${summary}" data-tip="${esc(tip)}">
+      <rect class="hit" x="${x}" y="${top}" width="${slot}" height="${bottom - top}"></rect><g class="mark">${marks}</g></a>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" aria-label="Incidents by date and status in the record">${out}</svg>`;
 }
 function niceTicks(max) {
-  const raw = max / 4, mag = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 1))));
+  const raw = Math.max(1, max / 5), mag = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 1))));
   const step = [1, 2, 5, 10].map((m) => m * mag).find((s) => s >= raw) || mag;
-  const ticks = []; for (let v = 0; v <= max + step - 1e-9; v += step) ticks.push(Math.round(v));
+  const ticks = []; for (let v = 0; v <= Math.ceil(max / step) * step; v += step) ticks.push(Math.round(v));
   return ticks.length > 1 ? ticks : [0, 1];
 }
 function bindChartLinks(root) {
@@ -189,33 +256,135 @@ async function drawMap(host, incidents) {
     const href = g.length === 1 ? `#/report/${encodeURIComponent(i.report)}?incident=${encodeURIComponent(i.id)}` : `#/incidents?near=${i.lat.toFixed(1)},${i.lon.toFixed(1)}&unique=1`;
     const tipHtml = `<b>${esc(i.place || "Unnamed place")}</b>${g.length} incident${g.length === 1 ? "" : "s"} · ${HOW[cls]}<div class="muted">${names}</div>`;
     const r = (2.4 + Math.sqrt(g.length) * 1.3).toFixed(1);
-    return `<circle class="dot ${cls}" cx="${px(i.lon).toFixed(1)}" cy="${py(i.lat).toFixed(1)}" r="${r}" data-r="${r}" data-href="${esc(href)}" tabindex="0" data-tip="${esc(tipHtml)}"></circle>`;
+    return `<circle class="dot ${cls}" cx="${px(i.lon).toFixed(1)}" cy="${py(i.lat).toFixed(1)}" r="${r}" data-r="${r}" role="link" aria-label="${esc(i.place || "Unnamed place")}, ${g.length} incidents" data-href="${esc(href)}" tabindex="-1" data-tip="${esc(tipHtml)}"></circle>`;
   }).join("");
   const count = (cls) => pts.filter((x) => POSITION[x.place_precision] === cls).length;
-  host.innerHTML = `<div class="legend maplegend"><span><i class="confirmed"></i>Confirmed position — a named place found in the gazetteer, or coordinates printed in the record (${fmt(count("confirmed"))})</span>
-      <span><i class="estimated"></i>Estimated position — approximate coordinates for a place the gazetteer does not hold (${fmt(count("estimated"))})</span>
-      <span><i class="coarse"></i>State or country centroid (${fmt(count("coarse"))})</span></div>
-    <div class="map"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="World map of located incidents"><path class="land" d="${land}"></path>${dots}</svg>
-    <div class="mapctl"><button class="btn small" data-z="1.6" aria-label="Zoom in">+</button><button class="btn small" data-z="0.625" aria-label="Zoom out">−</button><button class="btn small" data-z="0" aria-label="Reset map">⟲</button></div></div>
-    <p class="muted small" style="margin-top:8px">${fmt(pts.length)} of ${fmt(incidents.length)} incidents could be placed. Estimated positions are machine-supplied approximations checked only against the stated state or country; treat them as rough. A position may mark the observer rather than the object. Drag to pan; zoom with the buttons or Ctrl/⌘ + scroll.</p>`;
-  const svg = $("svg", host); let vb = [0, 0, W, H];
-  const apply = () => { svg.setAttribute("viewBox", vb.join(" ")); const k = vb[2] / W; $$(".dot", svg).forEach((d) => d.setAttribute("r", (+d.dataset.r * Math.max(k, 0.25)).toFixed(2))); };
+  host.innerHTML = `<div class="map">
+    <svg viewBox="0 0 ${W} ${H}" aria-label="World map of located incidents">
+      <defs><pattern id="grid" width="${W / 12}" height="${W / 12}" patternUnits="userSpaceOnUse"><path d="M0 ${W/12}V0H${W/12}" fill="none" stroke="currentColor"/></pattern></defs>
+      <path class="land" d="${land}"></path><rect width="${W}" height="${H}" fill="url(#grid)"/>${dots}
+    </svg>
+    <div class="mapctl">
+      <button class="icon-button" data-z="1.6" aria-label="Zoom in">${icon("plus")}</button>
+      <button class="icon-button" data-z="0.625" aria-label="Zoom out">${icon("minus")}</button>
+      <button class="icon-button" data-z="0" aria-label="Reset map">${icon("reset")}</button>
+    </div></div>
+    <div class="legend maplegend"><span><i class="confirmed"></i>Confirmed (${fmt(count("confirmed"))})</span>
+      <span><i class="estimated"></i>Estimated (${fmt(count("estimated"))})</span>
+      <span><i class="coarse"></i>Centroid (${fmt(count("coarse"))})</span></div>
+    <details class="more"><summary>How to read the map</summary>
+      <p>${fmt(pts.length)} of ${fmt(incidents.length)} distinct incidents have mapped locations. Select a point to open its records. Use arrow keys to move between locations. Drag to pan after zooming with the buttons or Ctrl/⌘ + scroll.</p>
+      <p>Confirmed positions come from coordinates in the record or a named place in the gazetteer. Estimates use approximate machine-generated coordinates checked only against the stated state or country. Centroids mark the centre of a state or country. A location may be the observer’s position.</p>
+    </details>`;
+  const svg = $(".map > svg", host); let vb = [0, 0, W, H];
+  const apply = () => {
+    svg.setAttribute("viewBox", vb.join(" "));
+    svg.style.touchAction = vb[2] === W ? "pan-y" : "none";
+    const k = vb[2] / W;
+    $$(".dot", svg).forEach((d) => d.setAttribute("r", (+d.dataset.r * Math.max(k, 0.25)).toFixed(2)));
+  };
   const zoom = (f, cx = vb[0] + vb[2] / 2, cy = vb[1] + vb[3] / 2) => {
     if (!f) { vb = [0, 0, W, H]; return apply(); }
     const w = Math.min(W, Math.max(W / 24, vb[2] / f)), h = w / 2;
     vb = [Math.min(W - w, Math.max(0, cx - (cx - vb[0]) * (w / vb[2]))), Math.min(H - h, Math.max(0, cy - (cy - vb[1]) * (h / vb[3]))), w, h]; apply();
   };
   $$("[data-z]", host).forEach((b) => b.addEventListener("click", () => zoom(+b.dataset.z)));
-  const toSvg = (ev) => { const r = svg.getBoundingClientRect(); return [vb[0] + ((ev.clientX - r.left) / r.width) * vb[2], vb[1] + ((ev.clientY - r.top) / r.height) * vb[3]]; };
+  const toSvg = (ev) => {
+    const point = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    return [point.x, point.y];
+  };
   svg.addEventListener("wheel", (ev) => { if (!ev.ctrlKey && !ev.metaKey) return; ev.preventDefault(); const [x, y] = toSvg(ev); zoom(ev.deltaY < 0 ? 1.3 : 1 / 1.3, x, y); }, { passive: false });
   let drag = null;
-  svg.addEventListener("pointerdown", (ev) => { if (ev.target.classList.contains("dot")) return; drag = { x: ev.clientX, y: ev.clientY, vb: vb.slice() }; svg.classList.add("drag"); svg.setPointerCapture(ev.pointerId); });
-  svg.addEventListener("pointermove", (ev) => { if (!drag) return; const r = svg.getBoundingClientRect(); vb[0] = Math.min(W - vb[2], Math.max(0, drag.vb[0] - ((ev.clientX - drag.x) / r.width) * vb[2])); vb[1] = Math.min(H - vb[3], Math.max(0, drag.vb[1] - ((ev.clientY - drag.y) / r.height) * vb[3])); apply(); });
-  svg.addEventListener("pointerup", () => { drag = null; svg.classList.remove("drag"); });
+  svg.addEventListener("pointerdown", (ev) => { if (vb[2] === W || ev.target.classList.contains("dot")) return; drag = { x: ev.clientX, y: ev.clientY, vb: vb.slice() }; svg.classList.add("drag"); svg.setPointerCapture(ev.pointerId); });
+  svg.addEventListener("pointermove", (ev) => {
+    if (!drag) return;
+    const scale = svg.getScreenCTM().a;
+    vb[0] = Math.min(W - vb[2], Math.max(0, drag.vb[0] - (ev.clientX - drag.x) / scale));
+    vb[1] = Math.min(H - vb[3], Math.max(0, drag.vb[1] - (ev.clientY - drag.y) / scale));
+    apply();
+  });
+  svg.addEventListener("lostpointercapture", () => { drag = null; svg.classList.remove("drag"); });
+  // The map has hundreds of locations. Use a single tab stop and arrow keys within it.
+  const dotsByLongitude = $$(".dot", svg).sort((a, b) => a.cx.baseVal.value - b.cx.baseVal.value);
+  const dotsByLatitude = [...dotsByLongitude].sort((a, b) => a.cy.baseVal.value - b.cy.baseVal.value);
+  let current = $(".dot", svg);
+  if (current) current.tabIndex = 0;
+  svg.addEventListener("focusin", (event) => {
+    if (!event.target.matches(".dot")) return;
+    current.tabIndex = -1;
+    current = event.target;
+    current.tabIndex = 0;
+  });
+  svg.addEventListener("keydown", (event) => {
+    if (!event.key.startsWith("Arrow") || !current) return;
+    event.preventDefault();
+    const horizontal = ["ArrowLeft", "ArrowRight"].includes(event.key);
+    const dots = horizontal ? dotsByLongitude : dotsByLatitude;
+    const step = ["ArrowRight", "ArrowDown"].includes(event.key) ? 1 : -1;
+    const next = dots[(dots.indexOf(current) + step + dots.length) % dots.length];
+    if (vb[2] < W) {
+      vb[0] = Math.max(0, Math.min(W - vb[2], next.cx.baseVal.value - vb[2] / 2));
+      vb[1] = Math.max(0, Math.min(H - vb[3], next.cy.baseVal.value - vb[3] / 2));
+      apply();
+    }
+    next.focus();
+  });
   bindTips(host); bindChartLinks(host);
 }
 
 /* ---------- overview ---------- */
+// Shared 24-unit line drawings for the archive and chart controls.
+const icons = {
+  filters: '<path d="M2 7h4m4 0h12M2 17h12m4 0h4"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="17" r="2"/>',
+  pause: '<path d="M8 5v14M16 5v14" stroke-width="3"/>',
+  play: '<path d="m7 4 12 8-12 8z"/>',
+  arrow: '<path d="M3 12h17m-7-7 7 7-7 7"/>',
+  radar: '<circle cx="12" cy="12" r="10"/><path d="M17.7 10a6 6 0 1 1-3.7-3.7M12 12l7-7"/><circle cx="12" cy="12" r="1"/>',
+  folder: '<path d="M2 6a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20"/>',
+  pages: '<path d="M6 2h9l4 4v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM14 2v5h5M8 11h7m-7 4h7m-7 3h4"/>',
+  audio: '<path d="M2 10v4m4-9v14M10 2v20m4-15v10m4-13v16m4-10v4"/>',
+  layers: '<path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/>',
+  chart: '<path d="M2 20h20M5 16v-5m5 5V4m5 12V8m5 8v-3"/>',
+  expand: '<path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>',
+  close: '<path d="m5 5 14 14M19 5 5 19"/>',
+  plus: '<path d="M5 12h14M12 5v14"/>',
+  minus: '<path d="M5 12h14"/>',
+  reset: '<path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/>',
+};
+const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${icons[name]}</svg>`;
+
+// Once the totals pass the masthead, keep long overview sections within reach.
+function setupOverviewNav(main) {
+  const sections = [
+    [".map-panel", "Map"], [".time-panel", "Timeline"], [".overview-split", "Analysis"],
+    [".findings-panel", "Findings"], [".start-panel", "Reading list"], [".quality", "Data quality"],
+  ].filter(([selector]) => $(selector, main));
+  const nav = document.createElement("nav");
+  nav.className = "overview-nav";
+  nav.setAttribute("aria-label", "Overview sections");
+  nav.innerHTML = `<select aria-label="Jump to section">
+      <option value="">Jump to section</option>
+      ${sections.map(([target, text]) => `<option value="${target}">${text}</option>`).join("")}
+    </select>
+    ${sections.map(([target, text]) => `<button data-jump="${target}">${text}</button>`).join("")}
+    <button data-jump=".hero">Back to top ${icon("arrow")}</button>`;
+  $(".metrics", main).after(nav);
+  function jump(selector) {
+    if (!selector) return;
+    const target = $(selector, main);
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    if (selector === ".hero") window.scrollTo(0, 0);
+    else target.scrollIntoView();
+  }
+  nav.addEventListener("click", (event) => jump(event.target.closest("button")?.dataset.jump));
+  $("select", nav).addEventListener("change", (event) => {
+    jump(event.target.value);
+    event.target.value = "";
+  });
+}
+
 function viewOverview(main) {
   const ix = App.index, s = ix.stats, q = ix.quality, sum = ix.summary || {};
   const reports = ix.reports, accounts = ix.incidents;
@@ -239,43 +408,84 @@ function viewOverview(main) {
   const modelTypes = (list) => [...new Set((Array.isArray(list) ? list : [list]).filter(Boolean).map((m) => String(m).replace(/^(remote|local) /, "")))].map((m) => m.charAt(0).toUpperCase() + m.slice(1)).join(", ") || "—";
   const methodName = { llm_ocr: "Vision-model OCR", native: "Born-digital text", manual: "Manual transcription", tesseract: "Tesseract fallback", text_layer: "Embedded text layer fallback", failed: "Unreadable", publisher: "Publisher description", frames: "Frame analysis", captions: "Official captions", asr: "Machine transcript" };
 
+  const lastRelease = ix.releases.at(-1);
+  const metrics = [
+    ["folder", s.reports, "Source files", "#/reports"],
+    ["radar", incidents.length, "Distinct incidents", "#/incidents?unique=1"],
+    ["pages", s.pages, "Pages analysed", "#/search"],
+    ["audio", s.media_minutes, "Minutes of media", "#/reports?media=recordings"],
+    ["layers", ix.releases.length, "Releases", "#/reports?sort=release"],
+  ];
   main.innerHTML = `
-  <section class="hero">
-    <div class="eyebrow">Independent analysis of public government records</div>
-    <h1>THE DECLASSIFIED UFO FILES</h1>
-    <p class="lead">Every released document, image, video and audio recording has been transcribed, analysed and cross-referenced. Start with the overview below, then open any file's deep report for page-cited incidents, provenance, official handling and an explanation assessment.</p>
-    <div class="tiles">
-      <div class="tile"><b>${fmt(s.reports)}</b><span>source files analysed</span></div>
-      <div class="tile"><b>${fmt(incidents.length)}</b><span>distinct incidents${repeats ? ` (${fmt(accounts.length)} accounts across files)` : ""}</span></div>
-      <div class="tile"><b>${fmt(s.pages)}</b><span>pages read</span></div>
-      <div class="tile"><b>${fmt(s.media_minutes)}</b><span>minutes of audio/video</span></div>
-      <div class="tile"><b>${fmt(ix.releases.length)}</b><span>releases, latest ${esc(dateLabel((ix.releases[ix.releases.length - 1] || {}).date))}</span></div>
+  <section class="hero" aria-labelledby="archive-title">
+    <picture>
+      <source media="(max-width: 700px)" srcset="assets/winter-portrait.webp">
+      <img src="assets/winter.webp" alt="" fetchpriority="high">
+    </picture>
+    <div class="hero-copy">
+      <h1 id="archive-title">Declassified<br>UFO Files</h1>
+      <p class="lead">An independent analysis of U.S. government records on unidentified aerial phenomena.</p>
+      <div class="cta">
+        <a class="btn primary" href="#/reports">Browse reports ${icon("arrow")}</a>
+        <a class="btn" href="#/incidents">${icon("radar")} Explore incidents</a>
+      </div>
     </div>
-    <div class="cta"><a class="btn primary" href="#/reports">Browse the reports</a><a class="btn" href="#/incidents">Explore incidents</a><a class="btn" href="#/search">Search the full text</a></div>
-    <p class="disclaimer"><b>Not a government website.</b> This is an independent project, not affiliated with or endorsed by the U.S. Department of War or any government agency. The source files come from the Department of War's public <a href="https://www.war.gov/ufo/" rel="noopener">PURSUE release</a>.</p>
   </section>
+  <div class="metrics" aria-label="Archive totals">
+    ${metrics.map(([symbol, value, text, href]) => `<a class="metric" href="${href}">${icon(symbol)}<span><b>${fmt(value)}</b>${text}</span></a>`).join("")}
+  </div>
   ${ix.partial ? `<div class="warnbox"><b>Partial build.</b> This site was built from a subset of the corpus.</div>` : ""}
   ${ix.pending.length ? `<div class="warnbox"><b>${ix.pending.length} source file${ix.pending.length === 1 ? " is" : "s are"} not analysed yet</b> and ${ix.pending.length === 1 ? "is" : "are"} missing from the figures below. <a href="#/about">See data quality</a>.</div>` : ""}
 
+  <div class="explore">
+    <section class="panel map-panel">
+      <div class="chart-heading">
+        <h2>${icon("globe")} Incident map</h2>
+        <button type="button" class="icon-button" id="expand-map" aria-label="Expand map" aria-haspopup="dialog" title="Expand map">${icon("expand")}</button>
+      </div>
+      <div id="map"></div>
+    </section>
+    <dialog id="map-dialog" aria-label="Expanded incident map">
+      <div class="chart-heading"><h2>${icon("globe")} Incident map</h2>
+        <button type="button" class="icon-button" aria-label="Close map" autofocus>${icon("close")}</button>
+      </div>
+    </dialog>
+    <section class="panel time-panel">
+      <div class="chart-heading">
+        <h2>${icon("chart")} Incidents over time</h2>
+        <div class="interval" role="group" aria-label="Group incidents by">
+          <button type="button" data-years="1" aria-pressed="true">Year</button>
+          <button type="button" data-years="10" aria-pressed="false">Decade</button>
+        </div>
+      </div>
+      <div id="timeline" class="chart"></div>
+      <div class="legend">${timelineSeries.map((s) => `<span><i style="background:${COLORS.status[s]}"></i>${esc(label("status", s))}</span>`).join("")}</div>
+      <details class="more"><summary>How incidents are counted</summary>
+        <p>Each bar counts distinct dated incidents by status in the original record. Select a bar to see the incidents. ${repeats ? `The files describe ${fmt(accounts.length)} accounts. We count ${fmt(repeats)} repeat accounts only once with their original event.` : ""}</p>
+        <p>Of ${fmt(incidents.length)} distinct incidents, ${fmt(unevaluated)} have no recorded evaluation and ${fmt(identified)} were identified or probably identified. “Unidentified” means the record explicitly says so.</p>
+      </details>
+    </section>
+  </div>
+  <div class="archive-note">
+    <p>Independent analysis of the <a href="https://www.war.gov/ufo/" rel="noopener">Department of War’s PURSUE release</a>. No government affiliation or endorsement.</p>
+    ${lastRelease ? `<a href="#/reports?release=${encodeURIComponent(lastRelease.date)}">Latest release · ${esc(dateLabel(lastRelease.date))} ${icon("arrow")}</a>` : ""}
+  </div>
   <div class="overview-split${sum.overview ? "" : " no-narrative"}">
-  ${sum.overview ? `<section class="panel prose narrative"><div class="eyebrow">Corpus synthesis · machine-written from the per-file reports</div><h2>What the files show</h2>
+  ${sum.overview ? `<section class="panel prose narrative"><h2>What the files show</h2><p class="sub">Machine-generated summary of the individual reports</p>
      <div style="margin-top:10px">${sum.overview.split(/\n+/).map((p) => `<p>${esc(p)}</p>`).join("")}</div></section>` : ""}
   <div class="charts">
-    <section class="panel"><h2>How the files resolve</h2><p class="sub">Analyst disposition per file. ${fmt(withIncidents)} of ${fmt(reports.length)} files contain at least one extracted incident; “Contains incidents” marks files that bundle or mention incidents without being a single sighting record; those incidents are assessed one by one.</p>${barChart(dispRows, { unit: "files", labelW: 200 })}</section>
+    <section class="panel"><h2>How the files resolve</h2><p class="sub">Analyst disposition per file. ${fmt(withIncidents)} of ${fmt(reports.length)} files contain at least one extracted incident; “Contains incidents” marks files that bundle or mention incidents without being a single sighting record; those incidents are assessed one by one.</p>${barChart(dispRows, { unit: "files" })}</section>
     <section class="panel"><h2>Most plausible explanations</h2><p class="sub">Best-fit conventional explanation category per incident, on the evidence in the record — a machine assessment, not an official finding.${topNote(explMap, 12)}</p>${barChart(explRows, { unit: "incidents" })}</section>
     <section class="panel"><h2>How incidents were observed</h2><p class="sub">Observation modes named in the record; an incident can have several.${topNote(modeMap, 12)}</p>${barChart(modeRows, { unit: "incidents" })}</section>
     <section class="panel"><h2>Reported shapes</h2><p class="sub">Normalised from witness wording; undescribed objects omitted.${topNote(shapeMap, 10)}</p>${barChart(shapeRows, { unit: "incidents" })}</section>
     <section class="panel"><h2>Documentation strength</h2><p class="sub">How well each incident is documented (sensors, witnesses, specificity, verifiable quotes) — not how anomalous it is.</p>${barChart(bandRows, { unit: "incidents" })}</section>
     <section class="panel"><h2>Releasing agencies</h2><p class="sub">Files by the agency credited in the release.${topNote(agencyMap, 12)}</p>${barChart(agencyRows, { unit: "files" })}</section>
     <section class="panel"><h2>Kinds of record</h2><p class="sub">What each file is.${topNote(kindMap, 12)}</p>${barChart(kindRows, { unit: "files" })}</section>
-    <section class="panel"><h2>Themes</h2><p class="sub">A file can carry several themes.${topNote(themeMap, 12)}</p>${barChart(themeRows, { unit: "files", labelW: 210 })}</section>
+    <section class="panel"><h2>Themes</h2><p class="sub">A file can carry several themes.${topNote(themeMap, 12)}</p>${barChart(themeRows, { unit: "files" })}</section>
   </div>
   </div>
 
-  <section class="panel"><h2>Incidents over time</h2><p class="sub">Each column is the number of distinct incidents dated to that year${repeats ? ` (${fmt(repeats)} repeat accounts of the same event in other files are counted once)` : ""}, split by what the record itself concludes. Most reports were filed without any recorded evaluation: ${fmt(unevaluated)} of ${fmt(incidents.length)} have none, ${fmt(identified)} were identified or probably identified. “Unidentified” is used only where the record states that conclusion. Select a column to list the incidents.</p>${timeline(incidents)}</section>
-  <section class="panel"><h2>Where incidents were reported</h2><p class="sub">Select a dot to open the incident. Colour shows how each position was obtained.</p><div id="map"></div></section>
-
-  ${sum.findings && sum.findings.length ? `<section class="panel findings-panel"><div class="findings-head"><div><div class="eyebrow">Patterns across the corpus</div><h2>Cross-cutting findings</h2></div><p class="sub">${sum.findings.length} findings that hold across files, eras and agencies. Each lists the reports that support it.</p></div>
+  ${sum.findings && sum.findings.length ? `<section class="panel findings-panel"><div class="findings-head"><div><h2>Cross-cutting findings</h2></div><p class="sub">${sum.findings.length} findings that hold across files, eras and agencies. Each lists the reports that support it.</p></div>
      <ol class="findings">${sum.findings.map((f, i) => {
        const links = f.report_ids.map(title).filter(Boolean);
        return `<li class="finding"><div class="fnum" aria-hidden="true">${String(i + 1).padStart(2, "0")}</div><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p>${links.length ? `<details class="fsrc"><summary><span class="fcount">${links.length}</span> supporting report${links.length === 1 ? "" : "s"}</summary><ul>${links.map((l) => `<li>${l}</li>`).join("")}</ul></details>` : ""}</li>`;
@@ -288,22 +498,20 @@ function viewOverview(main) {
     const years = picks.map((x) => yr(x.r)).filter(Boolean);
     const span = years.length ? `${Math.min(...years)}–${Math.max(...years)}` : "";
     const size = (r) => r.pages ? `${fmt(r.pages)} pp` : r.duration ? `${Math.floor(r.duration / 60)}:${String(Math.round(r.duration % 60)).padStart(2, "0")} ${r.media === "audio" ? "audio" : "video"}` : label("media", r.media);
-    return `<section class="panel start-panel"><div class="start-head"><div><div class="eyebrow">Reading list</div><h2>Start here</h2><p class="sub">Files flagged as most worth reading first, and why.</p></div>
+    return `<section class="panel start-panel"><div class="start-head"><div><h2>Suggested reading</h2><p class="sub">Files flagged as most worth reading first, and why.</p></div>
       <div class="start-stats"><span><b>${picks.length}</b> files</span>${span ? `<span><b>${span}</b> span</span>` : ""}<span><b>${new Set(picks.map((x) => x.r.agency)).size}</b> agencies</span></div></div>
-      <ol class="dossiers">${picks.map(({ n, r }, i) => `<li class="dossier">
-        <div class="dtab"><span>File ${String(i + 1).padStart(2, "0")}</span>${yr(r) ? `<b>${yr(r)}</b>` : ""}</div>
-        <div class="dbody">
+      <ol class="dossiers">${picks.map(({ n, r }) => `<li class="dossier">
           <h3><a href="#/report/${encodeURIComponent(r.id)}">${esc(r.title)}</a></h3>
           <p class="dwhy">${esc(n.why)}</p>
-          <div class="dmeta"><span>${esc(r.agency)}</span><span>${esc(cap(r.kind || ""))}</span><span>${size(r)}</span>${r.incidents ? `<span>${r.incidents} incident${r.incidents === 1 ? "" : "s"}</span>` : ""}</div>
-          <div class="dfoot">${badge("disposition", r.disposition)}<span class="dgo" aria-hidden="true">Open report →</span></div>
-        </div></li>`).join("")}</ol></section>`;
+          <div class="dmeta">${yr(r) ? `<span>${esc(yr(r))}</span>` : ""}<span>${esc(r.agency)}</span><span>${esc(cap(r.kind || ""))}</span><span>${size(r)}</span>${r.incidents ? `<span>${r.incidents} incident${r.incidents === 1 ? "" : "s"}</span>` : ""}</div>
+          <div class="dfoot">${badge("disposition", r.disposition)}<span class="dgo" aria-hidden="true">Open report ${icon("arrow")}</span></div>
+        </li>`).join("")}</ol></section>`;
   })() : ""}
   ${sum.caveats && sum.caveats.length ? `<section class="panel"><h2>Limits of this analysis</h2><ul class="tight">${sum.caveats.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></section>` : ""}
 
-  <section class="panel"><h2>Data quality</h2><p class="sub">How the text was obtained and how far the machine output could be checked.</p>
+  <section class="panel quality"><h2>Data quality</h2><p class="sub">How the text was obtained and how far the machine output could be checked.</p>
     <div class="grid g3" style="margin-bottom:0">
-      <div><p class="sub-h">Text extraction (${fmt(ocrTotal)} pages)</p>${barChart(Object.entries(q.ocr_methods || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: methodName[k] || k, value: v })), { unit: "pages", labelW: 200 })}</div>
+      <div><p class="sub-h">Text extraction (${fmt(ocrTotal)} pages)</p>${barChart(Object.entries(q.ocr_methods || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: methodName[k] || k, value: v })), { unit: "pages" })}</div>
       <div><p class="sub-h">Checks</p><dl class="kv">
         <dt>Quotes matched to page text</dt><dd>${quotePct == null ? "—" : quotePct + "%"} <span class="muted">(${fmt(q.quotes_verified)} exact, ${fmt(q.quotes_approximate)} approximate, ${fmt(q.quotes_unverified)} not found of ${fmt(q.quotes_total)}; quotes not found are hidden from the reports)</span></dd>
         <dt>Reports complete</dt><dd>${fmt(q.reports_complete)} of ${fmt(reports.length)}</dd>
@@ -316,10 +524,49 @@ function viewOverview(main) {
     </div>
     ${q.issues.length ? `<details class="more"><summary>${q.issues.length} report${q.issues.length === 1 ? "" : "s"} with known gaps</summary><ul class="tight">${q.issues.map((i) => `<li><a href="#/report/${encodeURIComponent(i.id)}">${esc(i.title)}</a> — <span class="muted">${esc(i.problems.join("; "))}</span></li>`).join("")}</ul></details>` : ""}
   </section>`;
-  drawMap($("#map", main), incidents);
-  const narr = $(".overview-split .narrative", main);
-  if (narr && "ResizeObserver" in window) new ResizeObserver(() => narr.style.setProperty("--narr-h", narr.offsetHeight + "px")).observe(narr);
-  bindTips(main); bindChartLinks(main);
+  setupOverviewNav(main);
+  const map = $("#map", main), dialog = $("#map-dialog", main);
+  const mapPanel = $(".map-panel", main);
+  $("#expand-map", main).addEventListener("click", () => {
+    mapPanel.style.minHeight = mapPanel.offsetHeight + "px";
+    dialog.append(map, tip.el);
+    dialog.showModal();
+  });
+  $("button", dialog).addEventListener("click", () => dialog.close());
+  dialog.addEventListener("close", () => {
+    if (!dialog.isConnected) return;
+    tip.hide();
+    mapPanel.append(map);
+    mapPanel.style.minHeight = "";
+    document.body.append(tip.el);
+  });
+  drawMap(map, incidents);
+
+  const plot = $("#timeline", main), narr = $(".narrative", main);
+  const buttons = $$("[data-years]", main);
+  let interval = 1;
+  function renderTimeline() {
+    tip.hide();
+    plot.innerHTML = timeline(incidents, interval, plot.clientWidth);
+    bindTips(plot);
+  }
+  buttons.forEach((button) => button.addEventListener("click", () => {
+    interval = Number(button.dataset.years);
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+    renderTimeline();
+  }));
+  let plotWidth;
+  App.overviewObserver = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      if (target === narr) narr.style.setProperty("--narr-h", narr.offsetHeight + "px");
+      if (target === plot && plotWidth !== plot.clientWidth) {
+        plotWidth = plot.clientWidth;
+        renderTimeline();
+      }
+    }
+  });
+  App.overviewObserver.observe(plot);
+  if (narr) App.overviewObserver.observe(narr);
 }
 
 /* ---------- generic filtered list ---------- */
@@ -329,15 +576,42 @@ function selectHtml(name, labelText, options, value) {
 const optionsFrom = (map, labeller = (k) => k) => Array.from(map.entries()).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, `${labeller(k)} (${v})`]);
 const matchesText = (hay, q) => q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
 
+// Keep the query visible on phones, with secondary filters one tap away.
+function setupFilters(form, reset) {
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "btn filter-toggle";
+  toggle.setAttribute("aria-expanded", "false");
+  const update = () => {
+    const count = Array.from(new FormData(form)).filter(([key, value]) => key !== "q" && value).length;
+    toggle.innerHTML = `${icon("filters")} ${form.classList.contains("expanded") ? "Hide filters" : "Filters"}${count ? " (" + count + ")" : ""}`;
+  };
+  toggle.addEventListener("click", () => {
+    toggle.setAttribute("aria-expanded", String(form.classList.toggle("expanded")));
+    update();
+  });
+  form.firstElementChild.after(toggle);
+  form.addEventListener("input", update);
+  form.addEventListener("submit", (event) => event.preventDefault());
+  form.addEventListener("reset", (event) => {
+    // A deep link initializes the controls to the linked values. Clear those too.
+    event.preventDefault();
+    for (const field of form.querySelectorAll("input, select")) field.value = "";
+    reset();
+    update();
+  });
+  update();
+}
+
 function viewReports(main, params) {
   const all = App.index.reports;
   const state = Object.fromEntries(["q", "media", "agency", "kind", "disposition", "release", "decade", "redaction", "theme", "country", "status", "sort"].map((k) => [k, params.get(k) || ""]));
   let shown = 30;
   const decade = (r) => (r.year ? Math.floor(r.year / 10) * 10 : "");
-  main.innerHTML = `<h1>Reports</h1><p class="muted" style="margin:6px 0 16px">One deep analysis report per released file. Filter, then open a report.</p>
+  main.innerHTML = `<h1>Reports</h1><p class="muted" style="margin:6px 0 16px">Each report includes the source file, transcript and analysis.</p>
   <form class="filters" id="f">
     <label>Search titles and summaries<input type="search" name="q" value="${esc(state.q)}" placeholder="e.g. Roswell, radar, Kabul"></label>
-    ${selectHtml("media", "Media", optionsFrom(countBy(all, (r) => r.media), (k) => label("media", k)), state.media)}
+    ${selectHtml("media", "Media", [...optionsFrom(countBy(all, (r) => r.media), (k) => label("media", k)), ["recordings", "Audio and video"]], state.media)}
     ${selectHtml("agency", "Agency", optionsFrom(countBy(all, (r) => r.agency)), state.agency)}
     ${selectHtml("kind", "Record kind", optionsFrom(countBy(all, (r) => r.kind), cap), state.kind)}
     ${selectHtml("disposition", "Disposition", optionsFrom(countBy(all, (r) => r.disposition), (k) => label("disposition", k)), state.disposition)}
@@ -356,7 +630,7 @@ function viewReports(main, params) {
     incidents: (a, b) => b.incidents - a.incidents, score: (a, b) => (b.doc_score ?? -1) - (a.doc_score ?? -1), title: (a, b) => a.title.localeCompare(b.title),
   };
   function render() {
-    const rows = all.filter((r) => (!state.q || matchesText(hay.get(r.id), state.q)) && (!state.media || r.media === state.media) && (!state.agency || r.agency === state.agency)
+    const rows = all.filter((r) => (!state.q || matchesText(hay.get(r.id), state.q)) && (!state.media || r.media === state.media || (state.media === "recordings" && ["audio", "video"].includes(r.media))) && (!state.agency || r.agency === state.agency)
       && (!state.kind || r.kind === state.kind) && (!state.disposition || r.disposition === state.disposition) && (!state.release || r.release === state.release)
       && (!state.decade || String(decade(r)) === state.decade) && (!state.redaction || r.redaction === state.redaction) && (!state.theme || r.themes.includes(state.theme))
       && (!state.country || r.countries.includes(state.country)) && (!state.status || r.status === state.status)).sort(sorters[state.sort] || sorters[""]);
@@ -367,8 +641,7 @@ function viewReports(main, params) {
   }
   const form = $("#f");
   form.addEventListener("input", () => { new FormData(form).forEach((v, k) => { state[k] = v; }); shown = 30; render(); });
-  form.addEventListener("reset", () => { Object.keys(state).forEach((k) => { state[k] = ""; }); setTimeout(() => { shown = 30; render(); }); });
-  form.addEventListener("submit", (ev) => ev.preventDefault());
+  setupFilters(form, () => { Object.keys(state).forEach((k) => { state[k] = ""; }); shown = 30; render(); });
   $("#more").addEventListener("click", () => { shown += 30; render(); });
   render();
 }
@@ -387,8 +660,9 @@ function viewIncidents(main, params) {
   const keys = ["q", "from", "to", "country", "shape", "mode", "status", "hynek", "explanation", "band", "witness", "agency", "unique", "near", "sort", "dir"];
   const repeats = all.filter((i) => i.repeat).length;
   const state = Object.fromEntries(keys.map((k) => [k, params.get(k) || ""]));
+  const columns = [["date", "Date"], ["title", "Incident"], ["place", "Place"], ["shape", "Shape"], ["status", "Status in record"], ["explanation", "Best explanation"], ["strangeness", "Strangeness"], ["score", "Documentation"]];
   let shown = 100;
-  main.innerHTML = `<h1>Incidents</h1><p class="muted" style="margin:6px 0 16px">Every account of a specific observation event extracted from the files. The same event is often reported in more than one file${repeats ? ` (${fmt(repeats)} of these accounts repeat an event listed from another file)` : ""}; choose “One per event” to list each event once. Select a row to open it inside its source report.</p>
+  main.innerHTML = `<h1>Incidents</h1><p class="muted" style="margin:6px 0 16px">Select an incident to open its source report. ${repeats ? `Choose “One per event” under Accounts to exclude ${fmt(repeats)} repeat accounts.` : ""}</p>
   <form class="filters" id="f">
     <label>Search<input type="search" name="q" value="${esc(state.q)}" placeholder="place, object, keyword"></label>
     <label>Year from<input type="number" name="from" value="${esc(state.from)}" min="1800" max="2100"></label>
@@ -406,7 +680,8 @@ function viewIncidents(main, params) {
     <button type="reset" class="btn">Clear</button>
   </form>
   <div class="resultbar"><span id="count"></span><span><button class="btn small" id="csv">Download CSV</button> <button class="btn small" id="json">Download JSON</button></span></div>
-  <div class="tablewrap"><table><thead><tr>${[["date", "Date"], ["title", "Incident"], ["place", "Place"], ["shape", "Shape"], ["status", "Status in record"], ["explanation", "Best explanation"], ["strangeness", "Strangeness"], ["score", "Documentation"]]
+  <label class="mobile-sort">Sort by <select id="incident-sort">${columns.map(([k, name]) => `<option value="${k}-">${name} ↑</option><option value="${k}-desc">${name} ↓</option>`).join("")}</select></label>
+  <div class="tablewrap"><table><thead><tr>${columns
     .map(([k, l]) => `<th${k === "score" || k === "strangeness" ? ' class="num"' : ""}><button data-sort="${k}">${l}</button></th>`).join("")}</tr></thead><tbody id="rows"></tbody></table></div>
   <p style="text-align:center;margin-top:16px"><button class="btn" id="more">Show more</button></p>`;
   const hay = new Map(all.map((i) => [i.id, `${i.title} ${i.place} ${i.snippet} ${i.shape} ${i.date_text}`.toLowerCase()]));
@@ -418,6 +693,8 @@ function viewIncidents(main, params) {
       && (!state.status || i.status === state.status) && (!state.hynek || i.hynek === state.hynek) && (!state.explanation || i.explanation === state.explanation) && (!state.band || i.band === state.band)
       && (!state.agency || i.agency === state.agency) && (!state.unique || !i.repeat) && (!near || (i.lat != null && i.lat.toFixed(1) == near[0].toFixed(1) && i.lon.toFixed(1) == near[1].toFixed(1))));
     const key = state.sort || "date", dir = state.dir === "desc" ? -1 : 1;
+    $("#incident-sort").value = key + "-" + (dir === -1 ? "desc" : "");
+    $$("[data-sort]", main).forEach((b) => b.parentElement.setAttribute("aria-sort", b.dataset.sort !== key ? "none" : dir === -1 ? "descending" : "ascending"));
     current.sort((a, b) => { const x = a[key] ?? "", y = b[key] ?? ""; if (x === "" && y !== "") return 1; if (y === "" && x !== "") return -1; return (typeof x === "number" ? x - y : String(x).localeCompare(String(y))) * dir; });
     const pool = state.unique ? all.length - repeats : all.length;
     $("#count").textContent = `${fmt(current.length)} of ${fmt(pool)} ${state.unique ? "distinct incidents" : "incident accounts"}${near ? " at the selected map position" : ""}`;
@@ -431,8 +708,15 @@ function viewIncidents(main, params) {
   }
   const form = $("#f");
   form.addEventListener("input", () => { new FormData(form).forEach((v, k) => { state[k] = v; }); shown = 100; render(); });
-  form.addEventListener("reset", () => { keys.forEach((k) => { state[k] = ""; }); setTimeout(render); });
-  form.addEventListener("submit", (ev) => ev.preventDefault());
+  setupFilters(form, () => {
+    keys.forEach((k) => { state[k] = ""; });
+    shown = 100;
+    render();
+  });
+  $("#incident-sort").addEventListener("change", (event) => {
+    [state.sort, state.dir] = event.target.value.split("-");
+    render();
+  });
   $$("[data-sort]", main).forEach((b) => b.addEventListener("click", () => { state.dir = state.sort === b.dataset.sort && state.dir !== "desc" ? "desc" : ""; state.sort = b.dataset.sort; render(); }));
   $("#more").addEventListener("click", () => { shown += 200; render(); });
   $("#json").addEventListener("click", () => download("uap-incidents.json", JSON.stringify(current, null, 1), "application/json"));
@@ -481,7 +765,7 @@ async function loadShards(progress) {
 function viewSearch(main, params) {
   const state = { q: params.get("q") || "" };
   main.innerHTML = `<h1>Full-text search</h1><p class="muted" style="margin:6px 0 16px">Searches the extracted text of every page and transcript (${fmt(App.index.stats.pages)} pages). The text is downloaded on first use. Use quotes for an exact phrase.</p>
-    <form class="filters" id="f"><label>Search the page text<input type="search" name="q" value="${esc(state.q)}" placeholder='e.g. "green fireball" or Kirtland' style="min-width:340px"></label><button class="btn primary">Search</button></form><div id="out"></div>`;
+    <form class="filters" id="f"><label>Search the page text<input type="search" name="q" value="${esc(state.q)}" placeholder='e.g. "green fireball" or Kirtland'></label><button class="btn primary">Search</button></form><div id="out"></div>`;
   async function run() {
     const out = $("#out"); const q = state.q.trim(); setQuery("search", state);
     if (q.length < 3) { out.innerHTML = `<p class="empty">Enter at least three characters.</p>`; return; }
@@ -555,6 +839,7 @@ async function boot() {
   App.index.reports.forEach((r) => App.reportById.set(r.id, r));
   App.index.incidents.forEach((i) => { (App.incidentsByReport.get(i.report) || App.incidentsByReport.set(i.report, []).get(i.report)).push(i); });
   $("#generated").textContent = `Data built ${dateLabel(App.index.generated.slice(0, 10))}.`;
+  setupHeader();
   window.addEventListener("hashchange", route);
   route();
 }

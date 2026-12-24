@@ -72,9 +72,10 @@
     sections.push(["entities", "People and entities"], ["related", "Related reports"], ["text", "Source text"], ["quality", "Extraction quality"]);
 
     main.innerHTML = `<div class="report">
-    <nav class="toc" aria-label="Report sections"><a href="#/reports">← All reports</a>${sections.map(([k, l]) => `<a href="#sec-${k}" data-sec="${k}">${esc(l)}</a>`).join("")}</nav>
+    <nav class="toc" aria-label="Report sections"><a href="#/reports">${icon("arrow")} All reports</a>${sections.map(([k, l]) => `<a href="#sec-${k}" data-sec="${k}">${esc(l)}</a>`).join("")}</nav>
     <article>
-      <header class="rhead"><div class="eyebrow">Deep report · ${esc(label("media", M.media_type))}${M.agency ? ` · source: ${esc(M.agency)}` : ""}</div><h1>${esc(R.title)}</h1>
+      <header class="rhead"><h1>${esc(R.title)}</h1>
+        <div class="report-source">${esc(label("media", M.media_type))}${M.agency ? ` · ${esc(M.agency)}` : ""}</div>
         <p class="pub">Published as: ${esc(M.title || R.filename)} · released ${esc(dateLabel(R.release) || M.release_date || "—")}${M.upstream_status === "removed" ? ' · <b style="color:var(--warn)">no longer listed upstream</b>' : ""}</p>
         <div class="chips">${badge("disposition", A.disposition)}${S.record_kind ? `<span class="chip">${esc(cap(S.record_kind))}</span>` : ""}${(S.themes || []).map((t) => `<a class="chip" href="#/reports?theme=${encodeURIComponent(t)}">${esc(t)}</a>`).join("")}</div>
         <div class="actions">${M.original_source_url ? `<a class="btn primary" href="${esc(M.original_source_url)}" target="_blank" rel="noopener">Open original file ↗</a>` : ""}
@@ -195,7 +196,7 @@
     $("#find", main).addEventListener("input", (ev) => { term = ev.target.value.trim(); const low = term.toLowerCase(); const first = low && pages.find((p) => p.text.toLowerCase().includes(low)); show(first ? first.n : current, false); });
     $("#find", main).addEventListener("submit", (ev) => ev.preventDefault());
     if (term) $("#find input", main).value = term;
-    main.addEventListener("click", (ev) => { const b = ev.target.closest(".pg"); if (b && main.contains(b)) { ev.preventDefault(); show(+b.dataset.page, true); } });
+    $(".report", main).addEventListener("click", (ev) => { const b = ev.target.closest(".pg"); if (b && main.contains(b)) { ev.preventDefault(); show(+b.dataset.page, true); } });
     show(+params.get("page") || (pages[0] || {}).n, Boolean(params.get("page")));
 
     /* ----- actions ----- */

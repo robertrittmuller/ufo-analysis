@@ -70,11 +70,14 @@ def _shell(title: str, description: str, url: str, image: str, body: str, json_l
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="/">
-    <img class="brand-mark" src="/assets/series-profile.png" width="36" height="36" alt="">
-    <span>Declassified <em>UFO Files</em></span>
-  </a>
+<header class="topbar static-header">
+  <div class="identity">
+    <a class="brand" href="https://rittmuller.com/" aria-label="Robert Rittmuller at rittmuller.com">
+      <img src="/assets/rittmuller.svg" width="32" height="32" alt="">
+      <span>Robert Rittmuller</span>
+    </a>
+    <a class="dashboard-home" href="/">UFO Dashboard</a>
+  </div>
   <nav class="nav" aria-label="Sections">
     <a href="/">Overview</a><a href="/{PAGES_DIR}/">All files</a><a href="/#/incidents">Incidents</a><a href="/#/connections">Connections</a><a href="/#/search">Full-text search</a><a href="/#/about">Methods</a>
   </nav>
@@ -102,7 +105,7 @@ def _report_page(report: Dict[str, Any], compact: Dict[str, Any], base: str) -> 
     summary = str(synthesis.get("summary") or compact.get("snippet") or "").strip()
     description = _clip(summary, 155) or f"{title_text}: declassified U.S. government UAP record, transcribed and analysed."
     media = compact.get("media") or manifest.get("media_type") or ""
-    image = f"{base}/{compact['thumb']}" if compact.get("thumb") else f"{base}/assets/hero-classified-saucer.png"
+    image = f"{base}/{compact['thumb']}" if compact.get("thumb") else f"{base}/assets/winter.webp"
 
     facts = [
         ("Releasing agency", compact.get("agency")),
@@ -122,8 +125,8 @@ def _report_page(report: Dict[str, Any], compact: Dict[str, Any], base: str) -> 
     parts = [f"""<nav class="crumbs small"><a href="/">Home</a> › <a href="/{PAGES_DIR}/">All files</a> › {_e(_clip(title_text, 80))}</nav>
 <article>
 <header class="panel">
-  <div class="eyebrow">{_e(MEDIA.get(media, "Record"))} · source: {_e(compact.get("agency") or "U.S. government")} · released {_e(compact.get("release"))}</div>
   <h1>{_e(title_text)}</h1>
+  <div class="report-source">{_e(MEDIA.get(media, "Record"))} · source: {_e(compact.get("agency") or "U.S. government")} · released {_e(compact.get("release"))}</div>
   <div class="cta"><a class="btn primary" href="{_e(app_url)}">Open the interactive report</a>
   {f'<a class="btn" href="{_e(manifest["original_source_url"])}" rel="noopener">Original file ↗</a>' if manifest.get("original_source_url") else ""}</div>
 </header>"""]
@@ -199,11 +202,11 @@ def _index_page(compacts: List[Dict[str, Any]], base: str) -> str:
     title = f"All Declassified UFO Files: {len(rows)} Government UAP Records"
     description = (f"Every one of the {len(rows)} declassified U.S. government UFO/UAP files in the PURSUE release, "
                    "with a summary, incidents and transcript for each.")
-    body = f"""<section class="panel"><div class="eyebrow">Independent analysis of public government records</div><h1>All declassified UFO files</h1>
+    body = f"""<section class="panel"><h1>All declassified UFO files</h1>
 <p class="sub">{len(rows)} documents, images, videos and audio recordings, newest release first. Each page has a summary, the incidents it describes and its transcript.
 For filters and charts, use the <a href="/#/reports">interactive report browser</a>.</p><ul class="tight file-list">{items}</ul></section>"""
     json_ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "description": description, "url": url}
-    return _shell(title, description, url, f"{base}/assets/hero-classified-saucer.png", body, json_ld)
+    return _shell(title, description, url, f"{base}/assets/winter.webp", body, json_ld)
 
 
 def write_pages(site: Path, base: str, prune: bool = True) -> List[str]:

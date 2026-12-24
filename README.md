@@ -4,7 +4,7 @@ An interactive research dashboard for the U.S. Department of War [PURSUE](https:
 
 **[View the live dashboard →](https://ufo-analysis.rittmuller.com/)**
 
-![Overview: corpus figures, synthesis and disposition breakdown](docs/screenshots/overview.jpg)
+![Overview with archive totals, incident map and timeline](docs/screenshots/overview.jpg)
 
 This is an independent project. It is not affiliated with, endorsed by, or operated by any government agency. Summaries, classifications and assessments are machine-generated research aids; check the cited page of the original file before quoting or relying on a claim.
 
@@ -24,7 +24,7 @@ This is an independent project. It is not affiliated with, endorsed by, or opera
 
 | View | What it shows |
 |---|---|
-| **Overview** | Corpus synthesis, headline figures, disposition, explanation, observation-mode and shape breakdowns, an incident timeline and map, cross-cutting findings and a data-quality panel. |
+| **Overview** | Archive totals link to the underlying reports and incidents. Expand the map or choose a year or decade on the timeline to explore the records. The overview also includes a synthesis, category breakdowns, findings, suggested reading and data quality. |
 | **Reports** | One deep report per released file: summary and key points with page citations, every incident in the file, the record's own conclusion kept separate from a machine assessment, provenance and redaction details, people and entities, related reports, and a page-by-page source-text reader. |
 | **Incidents** | Every extracted observation account, filterable (date, place, shape, sensors, status, explanation, Hynek class, documentation strength, agency) and exportable to CSV or JSON. Repeat accounts of one event can be collapsed to one row per event. |
 | **Connections** | A rotatable 3D network of incidents linked by explicit factors (same time and place, matching description, the same account in another file, a named person, a mission), with clusters of related events and the reason for every link. |
